@@ -283,9 +283,15 @@ func launchChrome(t *testing.T) *cdp {
 	t.Helper()
 
 	bin := findChrome(t)
+	// Not t.TempDir: Chrome's helper processes can still write to the
+	// profile after the parent exits, which fails TempDir's strict cleanup.
+	dir, err := os.MkdirTemp("", "shop-chrome-")
+	if err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cmd := exec.CommandContext(ctx, bin, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
-		"--no-default-browser-check", "--remote-debugging-port=0", "--user-data-dir="+t.TempDir(), "about:blank")
+		"--no-default-browser-check", "--remote-debugging-port=0", "--user-data-dir="+dir, "about:blank")
 	stderr, _ := cmd.StderrPipe()
 	if err := cmd.Start(); err != nil {
 		cancel()
@@ -294,6 +300,7 @@ func launchChrome(t *testing.T) *cdp {
 	t.Cleanup(func() {
 		cancel()
 		_ = cmd.Wait()
+		_ = os.RemoveAll(dir)
 	})
 	found := make(chan string, 1)
 	go func() {

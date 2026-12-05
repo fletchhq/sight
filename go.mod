@@ -4,18 +4,18 @@ go 1.27
 
 require (
 	github.com/coder/websocket v1.8.15
-	github.com/fletchhq/fletch/alpine v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/audit v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/auth v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/auth/rbac v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/crest v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/images v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/live v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/nock v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/pubsub v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/quiver v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/router v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/storage v0.2.1-0.20261205130124-ef193bd5a716
+	github.com/fletchhq/fletch/alpine v0.3.0
+	github.com/fletchhq/fletch/audit v0.3.0
+	github.com/fletchhq/fletch/auth v0.3.0
+	github.com/fletchhq/fletch/auth/rbac v0.3.0
+	github.com/fletchhq/fletch/crest v0.3.0
+	github.com/fletchhq/fletch/images v0.3.0
+	github.com/fletchhq/fletch/live v0.3.0
+	github.com/fletchhq/fletch/nock v0.3.0
+	github.com/fletchhq/fletch/pubsub v0.3.0
+	github.com/fletchhq/fletch/quiver v0.3.0
+	github.com/fletchhq/fletch/router v0.3.0
+	github.com/fletchhq/fletch/storage v0.3.0
 )
 
 require (
