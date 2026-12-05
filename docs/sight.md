@@ -4,7 +4,7 @@
 
 Sight is a standalone module (`github.com/fletchhq/sight`, `package sight`). It requires only Fletch leaf modules and never pulls in root `github.com/fletchhq/fletch` (`depgraph_test.go` enforces it). It builds pure Go with `CGO_ENABLED=0`, has no Node or npm build step, and ships with committed `*_crest.go` views and components. Its API is unfrozen.
 
-Features can be packaged and shared as plugins; see [plugins.md](plugins.md).
+Features can be packaged and shared as plugins; see [plugins.md](plugins.md). For rich text rendering, the embedded WYSIWYG editor, and custom string-field widgets, see [richtext.md](richtext.md).
 
 ## Panels and mounting
 
@@ -120,7 +120,7 @@ Navigation options work on both resources and custom pages: `InGroup(name)`, `Ic
 
 Core field kinds:
 
-- Text and rich input: `Text`, `Textarea`, `Markdown` (built-in pure-Go XSS-sanitizing preview; override with `WithMarkdown`), `JSON`, `KeyValue`
+- Text and rich input: `Text`, `Textarea`, `Markdown` (built-in pure-Go XSS-sanitizing preview; override with `WithMarkdown`, or attach the WYSIWYG editor from `sight/richtext/editor` via `.Widget(...)`), `JSON`, `KeyValue`
 - Numbers and money: `Number`, `Money` (integer minor units, exact decimal parsing, formatted with `sight.FormatMoney`)
 - Choices and state: `Boolean`, `Toggle`, `Select`, `MultiSelect`, `Tags`, `Status` (read-only on forms unless `.Editable()`), `Badge`
 - Dates: `Date`, `DateTime`
@@ -140,6 +140,7 @@ Modifiers and server-side hooks:
 - `.HideWhenEmpty()` omits empty values on detail pages and on read-only fields in forms; non-hidden empty read-only fields display as a muted `"—"`.
 - `.WriteOnly()` marks a form-only input that accepts a `nil` getter, starts empty, and is never read back. Non-empty submitted values arrive in `Changes` and write to `Col` if set; empty submissions are omitted.
 - `.Action(a FieldAction)` attaches one row action beside the field value on both detail pages and edit forms (auto-registers the action, rejects bulk-only actions, and falls back to the page header if the field is hidden).
+- `.Widget(w sight.Widget)` attaches a custom widget (such as `editor.New(...)` from `sight/richtext/editor`) to a string field; see [richtext.md](richtext.md).
 
 ### Form and detail sections
 
