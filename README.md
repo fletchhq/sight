@@ -30,6 +30,7 @@ A `sight.Plugin` packages resources, pages, dashboard widgets, nav groups, and a
 | `sighttest/` | In-process HTTP and Live test client, `LeakScan`, state store suite |
 | `ui/` | Crest components for custom pages |
 | `examples/shop/` | A shop back office on SQLite (its own module) |
+| `examples/kitchensink/` | Every field, filter, action, widget, and `ui` component on one panel (its own module) |
 | `docs/` | [sight.md](docs/sight.md), [plugins.md](docs/plugins.md) |
 | `skills/sight/` | Agent skill |
 
@@ -40,7 +41,13 @@ GOWORK=off CGO_ENABLED=0 go test -race ./...
 scripts/lint.sh
 ```
 
-`scripts/lint.sh` needs golangci-lint v2.15.0. `examples/shop` is a separate module that uses a local `replace` for Sight.
+`scripts/lint.sh` needs golangci-lint v2.15.0. `examples/shop` and `examples/kitchensink` are separate modules that use a local `replace` for Sight.
+
+To see every widget at once, run the kitchen sink and open the URL it prints (`PORT` changes the port):
+
+```sh
+cd examples/kitchensink && go run .   # http://127.0.0.1:8080/admin
+```
 
 ## Docs & agent skills
 

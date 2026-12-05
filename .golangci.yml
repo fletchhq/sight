@@ -6,7 +6,7 @@
 #  2. Repo idioms stay: functional options (With...), the subsystem plugin
 #     interfaces, and exported names frozen by testdata/api_freeze.txt.
 #
-# scripts/lint.sh runs this over the root module and examples/shop with
+# scripts/lint.sh runs this over the root module and the example modules with
 # CGO_ENABLED=0; CI pins the same golangci-lint
 # version.
 version: "2"

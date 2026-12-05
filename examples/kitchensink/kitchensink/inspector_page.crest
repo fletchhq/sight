@@ -1,0 +1,19 @@
+<section class="page">
+  <header class="page-head">
+    <div class="page-heading">
+      <h1>{v.Item.Name}</h1>
+      <p class="lead">A record page: custom Live content in a tab of the item.</p>
+    </div>
+    <div class="page-actions"><ui.Button Label="Edit" Href={"/admin/kitchen_sink/" + itemID(v.Item.ID) + "/edit"} Icon="pencil" /></div>
+  </header>
+  <div class="widget-grid">
+    <ui.Stat Label="Price" Value={v.Price} />
+    <ui.Stat Label="Quantity" Value={itemID(v.Item.Quantity)} />
+    <ui.Stat Label="Due" Value={v.Due} />
+    <ui.Card Title="Status"><div class="card-body"><ui.Badge Text={v.Item.Status} Tone="info" /></div></ui.Card>
+  </div>
+  <ui.Card Title="Stock"><div class="card-body"><ui.Progress Label={v.progress().Label} Value={v.progress().Value} Max={v.progress().Max} Note={v.progress().Note} Tone={v.progress().Tone} /></div></ui.Card>
+  <ui.Table Columns={noteCols} Rows={len(v.Notes)} Empty="No notes yet." EmptyIcon="file-text">
+    {for _, n := range v.Notes key n.ID}<tr><td>{n.Body}</td><td>{if n.Pinned}<ui.Badge Text="Pinned" Tone="success" />{else}—{/if}</td><td class="num">{formatTime(n.CreatedAt)}</td></tr>{/for}
+  </ui.Table>
+</section>

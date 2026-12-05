@@ -1,6 +1,6 @@
-<div class="palette" x-data="adminPalette" x-on:keydown.window.meta.k.prevent="toggle" x-on:keydown.window.ctrl.k.prevent="toggle" x-on:admin-palette.window="show">
+<div class="palette" x-data="adminPalette" x-on:keydown.window.meta.k.prevent="toggle" x-on:keydown.window.ctrl.k.prevent="toggle" x-on:keydown.window.escape="dismiss" x-on:admin-palette.window="show">
   <div class="palette-backdrop" x-show="open" x-cloak x-on:click="hide"></div>
-  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search" x-show="open" x-cloak x-on:keydown.escape.prevent="hide" x-on:keydown.down.prevent="next" x-on:keydown.up.prevent="prev">
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search" x-show="open" x-cloak x-on:focusout="leave" x-on:keydown.down.prevent="next" x-on:keydown.up.prevent="prev">
     <label class="palette-input">
       <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
       <span class="sr-only">Search</span>

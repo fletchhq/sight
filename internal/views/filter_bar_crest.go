@@ -153,10 +153,10 @@ var crestTplFilterBar11 = slot.Template{
 }
 
 var crestTplFilterBar12 = slot.Template{
-	Fingerprint: "376573374ecae8e9",
+	Fingerprint: "7463b4fa81e65a4b",
 	Statics: []string{
-		"\n  <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n    <button class=\"btn btn-sm btn-dashed\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-filter\"></use></svg>Filter<!--f0-->",
-		"<!--/f0--></button>\n    <div class=\"menu-panel filter-panel\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n      <!--f1-->",
+		"\n  <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n    <button class=\"btn btn-sm btn-dashed\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-filter\"></use></svg>Filter<!--f0-->",
+		"<!--/f0--></button>\n    <div class=\"menu-panel filter-panel\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n      <!--f1-->",
 		"<!--/f1-->\n      <!--f2-->",
 		"<!--/f2-->\n    </div>\n  </div>\n  ",
 	},
@@ -281,9 +281,9 @@ var crestTplFilterBar23 = slot.Template{
 }
 
 var crestTplFilterBar24 = slot.Template{
-	Fingerprint: "01923773a611b552",
+	Fingerprint: "52b504889e914736",
 	Statics: []string{
-		"\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-columns\"></use></svg>Columns</button>\n      <fieldset class=\"menu-panel menu-end columns-panel\" data-columns x-show=\"open\" x-cloak x-on:click.outside=\"close\" x-on:change=\"applyColumns\">\n        <legend class=\"filter-label\">Columns</legend>\n        <!--f0-->",
+		"\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-columns\"></use></svg>Columns</button>\n      <fieldset class=\"menu-panel menu-end columns-panel\" data-columns x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\" x-on:change=\"applyColumns\">\n        <legend class=\"filter-label\">Columns</legend>\n        <!--f0-->",
 		"<!--/f0-->\n      </fieldset>\n    </div>\n    ",
 	},
 	Kinds: []slot.SlotKind{slot.List},
@@ -291,12 +291,12 @@ var crestTplFilterBar24 = slot.Template{
 }
 
 var crestTplFilterBar25 = slot.Template{
-	Fingerprint: "6118a4f4e79f8269",
+	Fingerprint: "20a29e7bbad083ff",
 	Statics: []string{
 		"<div class=\"filter-bar\">\n  <!--f0-->",
 		"<!--/f0-->\n  <!--f1-->",
-		"<!--/f1-->\n  <div class=\"filter-end\">\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-bookmark\"></use></svg><!--f2-->",
-		"<!--/f2--></button>\n      <div class=\"menu-panel menu-end views-panel\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n        <!--f3-->",
+		"<!--/f1-->\n  <div class=\"filter-end\">\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-bookmark\"></use></svg><!--f2-->",
+		"<!--/f2--></button>\n      <div class=\"menu-panel menu-end views-panel\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n        <!--f3-->",
 		"<!--/f3-->\n        <div class=\"menu-form\" data-save-view>\n          <label class=\"label\" for=\"admin-view-name\">Save the current view</label>\n          <input type=\"text\" id=\"admin-view-name\" maxlength=\"80\" placeholder=\"Name\" data-part=\"name\">\n          <!--f4-->",
 		"<!--/f4-->\n          <button class=\"btn btn-sm btn-primary\" type=\"button\" x-on:click=\"saveView\">Save view</button>\n        </div>\n      </div>\n    </div>\n    <!--f5-->",
 		"<!--/f5-->\n  </div>\n</div>\n",
@@ -309,13 +309,13 @@ func (f FilterBar) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
 	crestCW.Raw("<div class=\"filter-bar\">\n  ")
 	if len(f.D.Filters) > 0 {
-		crestCW.Raw("\n  <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n    <button class=\"btn btn-sm btn-dashed\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-filter\"></use></svg>Filter")
+		crestCW.Raw("\n  <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n    <button class=\"btn btn-sm btn-dashed\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-filter\"></use></svg>Filter")
 		if f.D.ActiveFilters > 0 {
 			crestCW.Raw("<span class=\"count mono\">")
 			crestCW.Text(f.D.ActiveFilters)
 			crestCW.Raw("</span>")
 		}
-		crestCW.Raw("</button>\n    <div class=\"menu-panel filter-panel\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n      ")
+		crestCW.Raw("</button>\n    <div class=\"menu-panel filter-panel\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n      ")
 		for _, fc := range f.D.Filters {
 			_ = fc
 			crestCW.Raw("\n      <fieldset class=\"filter-ctl\" x-on:change=\"applyFilter\"")
@@ -406,13 +406,13 @@ func (f FilterBar) Render(ctx context.Context, crestW io.Writer) error {
 			crestCW.Raw("><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button></span>")
 		}
 	}
-	crestCW.Raw("\n  <div class=\"filter-end\">\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-bookmark\"></use></svg>")
+	crestCW.Raw("\n  <div class=\"filter-end\">\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-bookmark\"></use></svg>")
 	if f.D.ViewName != "" {
 		crestCW.Text(f.D.ViewName)
 	} else {
 		crestCW.Raw("Views")
 	}
-	crestCW.Raw("</button>\n      <div class=\"menu-panel menu-end views-panel\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n        ")
+	crestCW.Raw("</button>\n      <div class=\"menu-panel menu-end views-panel\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n        ")
 	if len(f.D.Views) > 0 {
 		crestCW.Raw("\n        <ul class=\"menu-list\">")
 		for _, sv := range f.D.Views {
@@ -445,7 +445,7 @@ func (f FilterBar) Render(ctx context.Context, crestW io.Writer) error {
 	}
 	crestCW.Raw("\n          <button class=\"btn btn-sm btn-primary\" type=\"button\" x-on:click=\"saveView\">Save view</button>\n        </div>\n      </div>\n    </div>\n    ")
 	if len(f.D.ColumnChoices) > 0 {
-		crestCW.Raw("\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-columns\"></use></svg>Columns</button>\n      <fieldset class=\"menu-panel menu-end columns-panel\" data-columns x-show=\"open\" x-cloak x-on:click.outside=\"close\" x-on:change=\"applyColumns\">\n        <legend class=\"filter-label\">Columns</legend>\n        ")
+		crestCW.Raw("\n    <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n      <button class=\"btn btn-sm\" type=\"button\" aria-haspopup=\"true\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-columns\"></use></svg>Columns</button>\n      <fieldset class=\"menu-panel menu-end columns-panel\" data-columns x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\" x-on:change=\"applyColumns\">\n        <legend class=\"filter-label\">Columns</legend>\n        ")
 		for _, cc := range f.D.ColumnChoices {
 			_ = cc
 			crestCW.Raw("<label class=\"check\"><input type=\"checkbox\"")

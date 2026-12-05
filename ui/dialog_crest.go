@@ -42,9 +42,9 @@ var crestTplDialog2 = slot.Template{
 }
 
 var crestTplDialog3 = slot.Template{
-	Fingerprint: "2bd0a595cdb22cb1",
+	Fingerprint: "5f4c2455a31d2ee3",
 	Statics: []string{
-		"<div class=\"dialog-wrap\" x-data=\"adminDialog\" x-on:keydown.escape=\"hide\"><button class=\"btn\" type=\"button\" x-on:click=\"show\"><!--f0-->",
+		"<div class=\"dialog-wrap\" x-data=\"adminDialog\" x-on:keydown.escape.window=\"hide\"><button class=\"btn dialog-trigger\" type=\"button\" aria-haspopup=\"dialog\" x-bind:aria-expanded=\"open\" x-on:click=\"show\"><!--f0-->",
 		"<!--/f0--></button><div class=\"dialog-backdrop\" x-cloak x-show=\"open\" x-on:click.self=\"hide\"><div class=\"dialog card\" role=\"dialog\" aria-modal=\"true\"><header class=\"card-head\"><h2 class=\"card-title\"><!--f1-->",
 		"<!--/f1--></h2><button class=\"icon-btn\" type=\"button\" x-on:click=\"hide\" aria-label=\"Close\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button></header><div class=\"dialog-body\"><!--f2-->",
 		"<!--/f2--></div><!--f3-->",
@@ -56,7 +56,7 @@ var crestTplDialog3 = slot.Template{
 
 func (d Dialog) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
-	crestCW.Raw("<div class=\"dialog-wrap\" x-data=\"adminDialog\" x-on:keydown.escape=\"hide\"><button class=\"btn\" type=\"button\" x-on:click=\"show\">")
+	crestCW.Raw("<div class=\"dialog-wrap\" x-data=\"adminDialog\" x-on:keydown.escape.window=\"hide\"><button class=\"btn dialog-trigger\" type=\"button\" aria-haspopup=\"dialog\" x-bind:aria-expanded=\"open\" x-on:click=\"show\">")
 	crestCW.TextString(d.Trigger)
 	crestCW.Raw("</button><div class=\"dialog-backdrop\" x-cloak x-show=\"open\" x-on:click.self=\"hide\"><div class=\"dialog card\" role=\"dialog\" aria-modal=\"true\"><header class=\"card-head\"><h2 class=\"card-title\">")
 	crestCW.TextString(d.Title)

@@ -35,9 +35,9 @@ var crestTplComboBox1 = slot.Template{
 }
 
 var crestTplComboBox2 = slot.Template{
-	Fingerprint: "d27e691dcf0499a0",
+	Fingerprint: "c582285f1537912e",
 	Statics: []string{
-		"<input class=\"combo-input\" type=\"text\" role=\"combobox\" aria-autocomplete=\"list\" placeholder=\"Search…\" autocomplete=\"off\" spellcheck=\"false\" x-on:input.debounce.250ms=\"search\" x-on:focus=\"open\" x-on:keydown.down.prevent=\"next\" x-on:keydown.up.prevent=\"prev\" x-on:keydown.enter.prevent=\"choose\" data-fa=\"0:id 1:aria-controls 2:aria-label 3:value\"",
+		"<input class=\"combo-input\" type=\"text\" role=\"combobox\" aria-autocomplete=\"list\" placeholder=\"Search…\" autocomplete=\"off\" spellcheck=\"false\" x-bind:aria-expanded=\"shown\" x-on:input.debounce.250ms=\"search\" x-on:focus=\"open\" x-on:keydown.down.prevent=\"next\" x-on:keydown.up.prevent=\"prev\" x-on:keydown.enter.prevent=\"choose\" data-fa=\"0:id 1:aria-controls 2:aria-label 3:value\"",
 		"",
 		"",
 		"",
@@ -58,9 +58,9 @@ var crestTplComboBox3 = slot.Template{
 }
 
 var crestTplComboBox4 = slot.Template{
-	Fingerprint: "83f668a82328560b",
+	Fingerprint: "486a2567d9703e65",
 	Statics: []string{
-		"<li role=\"option\"><button class=\"combo-opt\" type=\"button\" x-on:click=\"pick\" data-fa=\"0:data-id\"",
+		"<li role=\"option\"><button class=\"combo-opt\" type=\"button\" tabindex=\"-1\" x-on:click=\"pick\" data-fa=\"0:data-id\"",
 		"><span class=\"combo-title\"><!--f1-->",
 		"<!--/f1--></span><!--f2-->",
 		"<!--/f2--></button></li>",
@@ -70,9 +70,9 @@ var crestTplComboBox4 = slot.Template{
 }
 
 var crestTplComboBox5 = slot.Template{
-	Fingerprint: "04a0b8618cd89b4d",
+	Fingerprint: "e9904bb9fbe296a7",
 	Statics: []string{
-		"\n  <ul class=\"combo-list\" role=\"listbox\" x-show=\"shown\" data-fa=\"0:id\"",
+		"\n  <ul class=\"combo-list\" role=\"listbox\" x-show=\"shown\" x-cloak x-effect=\"float\" data-fa=\"0:id\"",
 		">\n    <!--f1-->",
 		"<!--/f1-->\n  </ul>\n  ",
 	},
@@ -81,18 +81,18 @@ var crestTplComboBox5 = slot.Template{
 }
 
 var crestTplComboBox6 = slot.Template{
-	Fingerprint: "1916e1e1995e1116",
+	Fingerprint: "5a5469da5c383b0e",
 	Statics: []string{
-		"<p class=\"combo-empty\" x-show=\"shown\">No matches.</p>",
+		"<p class=\"combo-empty\" x-show=\"shown\" x-cloak x-effect=\"float\">No matches.</p>",
 	},
 	Kinds: []slot.SlotKind{},
 	Names: []string{},
 }
 
 var crestTplComboBox7 = slot.Template{
-	Fingerprint: "60f647840eb3604e",
+	Fingerprint: "194ff7b62ac5d7dc",
 	Statics: []string{
-		"<div class=\"combo\" x-data=\"adminCombobox\" x-on:keydown.escape=\"close\" data-fa=\"0:data-search 1:data-pick 2:data-field\"",
+		"<div class=\"combo\" x-data=\"adminCombobox\" x-on:keydown.escape=\"close\" x-on:click.outside=\"close\" x-on:focusout=\"leave\" data-fa=\"0:data-search 1:data-pick 2:data-field\"",
 		"",
 		"",
 		">\n  <div data-fa=\"3:class\"",
@@ -107,7 +107,7 @@ var crestTplComboBox7 = slot.Template{
 
 func (c ComboBox) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
-	crestCW.Raw("<div class=\"combo\" x-data=\"adminCombobox\" x-on:keydown.escape=\"close\"")
+	crestCW.Raw("<div class=\"combo\" x-data=\"adminCombobox\" x-on:keydown.escape=\"close\" x-on:click.outside=\"close\" x-on:focusout=\"leave\"")
 	crestCW.Attr("data-search", c.C.Search)
 	crestCW.Attr("data-pick", c.C.Pick)
 	crestCW.Attr("data-field", c.C.Field)
@@ -127,7 +127,7 @@ func (c ComboBox) Render(ctx context.Context, crestW io.Writer) error {
 	}
 	crestCW.Raw("\n    ")
 	if !c.C.Disabled {
-		crestCW.Raw("<input class=\"combo-input\" type=\"text\" role=\"combobox\" aria-autocomplete=\"list\" placeholder=\"Search…\" autocomplete=\"off\" spellcheck=\"false\" x-on:input.debounce.250ms=\"search\" x-on:focus=\"open\" x-on:keydown.down.prevent=\"next\" x-on:keydown.up.prevent=\"prev\" x-on:keydown.enter.prevent=\"choose\"")
+		crestCW.Raw("<input class=\"combo-input\" type=\"text\" role=\"combobox\" aria-autocomplete=\"list\" placeholder=\"Search…\" autocomplete=\"off\" spellcheck=\"false\" x-bind:aria-expanded=\"shown\" x-on:input.debounce.250ms=\"search\" x-on:focus=\"open\" x-on:keydown.down.prevent=\"next\" x-on:keydown.up.prevent=\"prev\" x-on:keydown.enter.prevent=\"choose\"")
 		crestCW.Attr("id", c.ID)
 		crestCW.Attr("aria-controls", c.ID+"-list")
 		crestCW.Attr("aria-label", c.C.Label)
@@ -136,12 +136,12 @@ func (c ComboBox) Render(ctx context.Context, crestW io.Writer) error {
 	}
 	crestCW.Raw("\n    <svg class=\"icon combo-ind\" aria-hidden=\"true\"><use href=\"#i-search\"></use></svg>\n  </div>\n  ")
 	if len(c.C.Results) > 0 {
-		crestCW.Raw("\n  <ul class=\"combo-list\" role=\"listbox\" x-show=\"shown\"")
+		crestCW.Raw("\n  <ul class=\"combo-list\" role=\"listbox\" x-show=\"shown\" x-cloak x-effect=\"float\"")
 		crestCW.Attr("id", c.ID+"-list")
 		crestCW.Raw(">\n    ")
 		for _, it := range c.C.Results {
 			_ = it
-			crestCW.Raw("<li role=\"option\"><button class=\"combo-opt\" type=\"button\" x-on:click=\"pick\"")
+			crestCW.Raw("<li role=\"option\"><button class=\"combo-opt\" type=\"button\" tabindex=\"-1\" x-on:click=\"pick\"")
 			crestCW.Attr("data-id", it.ID)
 			crestCW.Raw("><span class=\"combo-title\">")
 			crestCW.Text(it.Title)
@@ -155,7 +155,7 @@ func (c ComboBox) Render(ctx context.Context, crestW io.Writer) error {
 		}
 		crestCW.Raw("\n  </ul>\n  ")
 	} else if c.C.Query != "" {
-		crestCW.Raw("<p class=\"combo-empty\" x-show=\"shown\">No matches.</p>")
+		crestCW.Raw("<p class=\"combo-empty\" x-show=\"shown\" x-cloak x-effect=\"float\">No matches.</p>")
 	}
 	crestCW.Raw("\n</div>\n")
 	return crestCW.Err()

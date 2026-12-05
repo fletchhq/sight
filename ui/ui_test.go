@@ -109,3 +109,15 @@ func TestPhase3Components(t *testing.T) {
 		})
 	}
 }
+
+// TestDialogClosesOnEscapeAnywhere: Escape is heard on the window, not only
+// inside the dialog, since a click on its trigger does not focus it in
+// every browser.
+func TestDialogClosesOnEscapeAnywhere(t *testing.T) {
+	got := render(t, ui.Dialog{Title: "Refund", Trigger: "Refund…"})
+	for _, w := range []string{`x-on:keydown.escape.window="hide"`, `class="btn dialog-trigger"`, `aria-haspopup="dialog"`, `x-on:click.self="hide"`} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %s in\n%s", w, got)
+		}
+	}
+}

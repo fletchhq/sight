@@ -1,0 +1,82 @@
+<section class="page">
+  <header class="page-head">
+    <div class="page-heading">
+      <h1>Components</h1>
+      <p class="lead">Every sight/ui component and layout container, for custom pages.</p>
+    </div>
+    <div class="page-actions">
+      <ui.Button Label="Kitchen Sink" Href="/admin/kitchen_sink" Icon="box" />
+      <ui.Button Label="New item" Href="/admin/kitchen_sink/new" Variant="primary" Icon="plus" />
+    </div>
+  </header>
+
+  <div class="widget-grid">
+    <ui.Stat Label="Stat" Value="1,284" Delta="+4.2%" Tone="success" />
+    <ui.Stat Label="Stat, falling" Value="$9,120" Delta="-1.3%" Tone="danger" />
+    <ui.Stat Label="Stat, flat" Value="42" />
+    <ui.Card Title="Sparkline"><div class="card-body"><ui.Sparkline Label="Orders per day" Points={v.Spark} Tone="info" /></div></ui.Card>
+  </div>
+
+  <div class="widget-grid">
+    {for _, w := range v.Widgets key w.Key}<ui.Widget Data={w} />{/for}
+  </div>
+
+  <ui.Card Title="Buttons">
+    <div class="card-body inline-form">
+      <ui.Button Label="Default" />
+      <ui.Button Label="Primary" Variant="primary" Icon="check" />
+      <ui.Button Label="Danger" Variant="danger" Icon="trash-2" />
+      <ui.Button Label="Dashed" Variant="dashed" Icon="plus" />
+      <ui.Button Label="Small" Small={true} />
+      <ui.Button Label="Disabled" Disabled={true} />
+      <ui.Button Label="Link" Href="/admin" Icon="arrow-left" />
+    </div>
+  </ui.Card>
+
+  <ui.Card Title="Badges and toasts">
+    <div class="card-body">
+      <div class="inline-form">{for _, t := range tones key t}<ui.Badge Text={t} Tone={t} />{/for}</div>
+      {for _, t := range tones key t}<ui.Toast Text={"A " + t + " toast"} Tone={t} />{/for}
+    </div>
+  </ui.Card>
+
+  <ui.Card Title="Dialog">
+    <div class="card-body inline-form">
+      <ui.Dialog Title="Dialog" Trigger="Open dialog">
+        <p>A modal opened by its trigger. Escape, the close button, a click on the backdrop, or a footer button closes it.</p>
+        <ui.Field Label="A field inside" For="dialog-field" Help="Focus starts here."><input type="text" id="dialog-field"></ui.Field>
+        <slot:footer><button type="button" class="btn" x-on:click="hide">Cancel</button><button type="button" class="btn btn-primary" x-on:click="hide">Done</button></slot:footer>
+      </ui.Dialog>
+    </div>
+  </ui.Card>
+
+  <ui.Card Title="Fields and Live toasts">
+    <form class="card-body" on:submit={v.Toast}>
+      <div class="form-grid">
+        <ui.Field Label="Message" For="toast-message" Required={true} Error={v.Error} Help="Sends a toast with sight.Notify.">
+          <input type="text" id="toast-message" name="message" value={v.Message} maxlength="120">
+        </ui.Field>
+        <ui.Field Label="Tone" For="toast-tone">
+          <div class="select-wrap"><select id="toast-tone" name="tone">{for _, t := range tones key t}<option value={t}>{t}</option>{/for}</select><svg class="icon select-ind" aria-hidden="true"><use href="#i-chevrons-up-down"></use></svg></div>
+        </ui.Field>
+      </div>
+      <div class="form-bar"><ui.Button Label="Send toast" Type="submit" Variant="primary" Icon="zap" />{if v.Sent > 0}<span class="mono">{v.Sent} sent</span>{/if}</div>
+    </form>
+  </ui.Card>
+
+  <ui.Table Columns={productCols} Rows={len(v.Products)} Empty="No products.">
+    {for _, p := range v.Products key p.SKU}<tr><td>{p.Name}</td><td class="mono">{p.SKU}</td><td class="num">{p.Stock}</td></tr>{/for}
+  </ui.Table>
+  <ui.Pagination Page={2} Pages={5} PrevHref="/admin/pages/components" NextHref="/admin/pages/components" />
+
+  <ui.Table Columns={productCols} Rows={0} Empty="An empty ui.Table shows this." EmptyIcon="inbox"></ui.Table>
+  <ui.Card Title="Empty state"><ui.EmptyState Icon="search" Text="Nothing matches."><ui.Button Label="Clear" Small={true} /></ui.EmptyState></ui.Card>
+
+  <ui.Card Title="Progress">
+    <div class="card-body">
+      <ui.Progress Label="Determinate" Value={3} Max={4} Note="3 of 4 steps" />
+      <ui.Progress Label="Warning tone" Value={9} Max={10} Tone="warning" Note="Almost full" />
+      <ui.Progress Label="Busy" />
+    </div>
+  </ui.Card>
+</section>

@@ -348,8 +348,7 @@ select { appearance: none; padding-right: 34px; }
 .btn .count, .lens .count, .rel-tab .count { padding: 0 7px; font-size: 11px; line-height: 18px; }
 .btn-link { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .menu { position: relative; }
-.menu-panel { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; min-width: 220px; max-width: min(340px, calc(100vw - 28px)); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px; display: grid; gap: 2px; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius); box-shadow: 0 10px 30px light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 55%)); }
-.menu-end { left: auto; right: 0; }
+.menu-panel { position: fixed; z-index: 25; top: 0; left: 0; min-width: 220px; max-width: min(340px, calc(100vw - 28px)); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px; display: grid; gap: 2px; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius); box-shadow: 0 10px 30px light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 55%)); }
 .menu-item { all: unset; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 5px; color: var(--admin-ink); cursor: pointer; white-space: nowrap; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--admin-sunken); }
 .menu-item.active { font-weight: 600; }
@@ -434,12 +433,12 @@ progress::-moz-progress-bar { background: var(--admin-accent); border-radius: 99
 .combo-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 26px; padding: 0 4px 0 8px; border: 1px solid var(--admin-hairline-strong); border-radius: 5px; background: var(--admin-sunken); font-size: 13.5px; }
 .combo-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .combo-ind { position: absolute; right: 10px; top: 50%; translate: 0 -50%; color: var(--admin-muted); }
-.combo-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow-y: auto; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius-sm); box-shadow: 0 10px 30px light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 55%)); }
+.combo-list { position: fixed; z-index: 30; top: 0; left: 0; box-sizing: border-box; list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow-y: auto; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius-sm); box-shadow: 0 10px 30px light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 55%)); }
 .combo-opt { all: unset; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 4px; cursor: pointer; }
 .combo-opt:hover, .combo-opt.is-active, .combo-opt:focus-visible { background: var(--admin-sunken); }
 .combo-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .combo-sub { color: var(--admin-muted); font-size: 12px; white-space: nowrap; }
-.combo-empty { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 9px 12px; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius-sm); color: var(--admin-muted); font-size: 13px; }
+.combo-empty { position: fixed; z-index: 30; top: 0; left: 0; box-sizing: border-box; margin: 0; padding: 9px 12px; background: var(--admin-raised); border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius-sm); color: var(--admin-muted); font-size: 13px; }
 
 /* uploader */
 .dropzone { display: grid; gap: 8px; }

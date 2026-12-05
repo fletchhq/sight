@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs golangci-lint with the repo's .golangci.yml over the root module and
-# examples/shop, with CGO_ENABLED=0. Exits non-zero on any finding.
+# the example modules, with CGO_ENABLED=0. Exits non-zero on any finding.
 #
 #   scripts/lint.sh                  lint every module
 #   scripts/lint.sh examples/shop    lint only these module directories
@@ -39,7 +39,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ ${#mods[@]} -eq 0 ]; then
-  mods=(. examples/shop)
+  mods=(. examples/shop examples/kitchensink)
 fi
 
 export CGO_ENABLED=0 GOWORK=off

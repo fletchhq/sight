@@ -20,9 +20,9 @@
           {/for}
           {if d.D.RowActions || d.Detach || d.D.RowEdit || d.D.RowDelete}
           <td class="row-act">{if len(r.Actions) > 0 || d.Detach || d.D.RowEdit || d.D.RowDelete}
-            <div class="menu" x-data="adminMenu" x-on:keydown.escape="close">
+            <div class="menu" x-data="adminMenu" x-on:keydown.escape.window="dismiss" x-on:focusout="leave">
               <button type="button" class="icon-btn" aria-label="Row actions" aria-haspopup="menu" x-bind:aria-expanded="expanded" x-on:click="toggle"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"></use></svg></button>
-              <div class="menu-panel menu-end" role="menu" x-show="open" x-cloak x-on:click.outside="close">
+              <div class="menu-panel menu-end" role="menu" x-show="open" x-cloak x-effect="float" x-on:click.outside="close">
                 {for _, a := range r.Actions key a.Key}<button type="button" role="menuitem" class="menu-item" class:danger={a.Destructive} data-key={a.Key} data-res={a.Resource} data-row={a.Row} x-on:click="openAction">{a.Label}</button>{/for}
                 {if d.D.RowEdit}<button type="button" role="menuitem" class="menu-item" data-id={r.ID} x-on:click="editRow"><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit</button>{/if}
                 {if d.D.RowDelete}<button type="button" role="menuitem" class="menu-item danger" data-id={r.ID} x-on:click="deleteRow"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>Delete</button>{/if}

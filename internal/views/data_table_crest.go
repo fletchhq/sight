@@ -201,9 +201,9 @@ var crestTplDataTable17 = slot.Template{
 }
 
 var crestTplDataTable18 = slot.Template{
-	Fingerprint: "968a99743d289a6d",
+	Fingerprint: "22ee3f78b17afe5b",
 	Statics: []string{
-		"\n            <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n              <button class=\"icon-btn\" type=\"button\" aria-label=\"Row actions\" aria-haspopup=\"menu\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-ellipsis\"></use></svg></button>\n              <div class=\"menu-panel menu-end\" role=\"menu\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n                <!--f0-->",
+		"\n            <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n              <button class=\"icon-btn\" type=\"button\" aria-label=\"Row actions\" aria-haspopup=\"menu\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-ellipsis\"></use></svg></button>\n              <div class=\"menu-panel menu-end\" role=\"menu\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n                <!--f0-->",
 		"<!--/f0-->\n                <!--f1-->",
 		"<!--/f1-->\n                <!--f2-->",
 		"<!--/f2-->\n                <!--f3-->",
@@ -214,7 +214,7 @@ var crestTplDataTable18 = slot.Template{
 }
 
 var crestTplDataTable19 = slot.Template{
-	Fingerprint: "8f45061fc00bc46f",
+	Fingerprint: "0f57c7793b106c50",
 	Statics: []string{
 		"\n          <td class=\"row-act\"><!--f0-->",
 		"<!--/f0--></td>\n          ",
@@ -224,7 +224,7 @@ var crestTplDataTable19 = slot.Template{
 }
 
 var crestTplDataTable20 = slot.Template{
-	Fingerprint: "185b30fb09b01c45",
+	Fingerprint: "6fb518092d197abe",
 	Statics: []string{
 		"\n        <tr data-fa=\"0:class\"",
 		">\n          <!--f1-->",
@@ -269,7 +269,7 @@ var crestTplDataTable23 = slot.Template{
 }
 
 var crestTplDataTable24 = slot.Template{
-	Fingerprint: "90576f3e873997a0",
+	Fingerprint: "77fd0af498788343",
 	Statics: []string{
 		"<div class=\"table-wrap\" data-fa=\"0:data-ev\"",
 		">\n  <!--f1-->",
@@ -373,7 +373,7 @@ func (d DataTable) Render(ctx context.Context, crestW io.Writer) error {
 		if d.D.RowActions || d.Detach || d.D.RowEdit || d.D.RowDelete {
 			crestCW.Raw("\n          <td class=\"row-act\">")
 			if len(r.Actions) > 0 || d.Detach || d.D.RowEdit || d.D.RowDelete {
-				crestCW.Raw("\n            <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape=\"close\">\n              <button class=\"icon-btn\" type=\"button\" aria-label=\"Row actions\" aria-haspopup=\"menu\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-ellipsis\"></use></svg></button>\n              <div class=\"menu-panel menu-end\" role=\"menu\" x-show=\"open\" x-cloak x-on:click.outside=\"close\">\n                ")
+				crestCW.Raw("\n            <div class=\"menu\" x-data=\"adminMenu\" x-on:keydown.escape.window=\"dismiss\" x-on:focusout=\"leave\">\n              <button class=\"icon-btn\" type=\"button\" aria-label=\"Row actions\" aria-haspopup=\"menu\" x-bind:aria-expanded=\"expanded\" x-on:click=\"toggle\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-ellipsis\"></use></svg></button>\n              <div class=\"menu-panel menu-end\" role=\"menu\" x-show=\"open\" x-cloak x-effect=\"float\" x-on:click.outside=\"close\">\n                ")
 				for _, a := range r.Actions {
 					_ = a
 					crestCW.Raw("<button type=\"button\" role=\"menuitem\" x-on:click=\"openAction\"")

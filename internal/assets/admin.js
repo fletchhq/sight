@@ -52,6 +52,61 @@
     return el.value !== el.defaultValue;
   }
 
+  // Popovers are position: fixed so a table or modal that scrolls neither
+  // clips them nor grows a scrollbar for them. place hangs a w-by-h box
+  // off anchor: below it unless only above has room, and inside the viewport.
+  var EDGE = 8;
+
+  function place(anchor, w, h, alignEnd, gap) {
+    var r = anchor.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    var vh = document.documentElement.clientHeight;
+    var below = vh - r.bottom - gap - EDGE;
+    var above = r.top - gap - EDGE;
+    var up = h > below && above > below;
+    var room = Math.max(up ? above : below, 0);
+    var left = Math.max(EDGE, Math.min(alignEnd ? r.right - w : r.left, vw - w - EDGE));
+    return {
+      top: up ? "auto" : r.bottom + gap + "px",
+      bottom: up ? vh - r.top + gap + "px" : "auto",
+      left: left + "px",
+      right: "auto",
+      "max-height": h > room ? room + "px" : "",
+    };
+  }
+
+  // float is the x-effect of a popover: it writes pos through the CSSOM,
+  // which a strict style-src allows, and runs again on an element Live
+  // re-inserts.
+  function float() {
+    var el = this.$el;
+    var s = this.pos;
+    Object.keys(s).forEach(function (k) {
+      el.style.setProperty(k, s[k]);
+    });
+  }
+
+  // whileOpen calls onScroll on any scroll outside keep and onResize on
+  // resize, until the returned function is called.
+  function whileOpen(keep, onScroll, onResize) {
+    var scrolled = function (e) {
+      if (!(e.target instanceof Node && keep().contains(e.target))) onScroll();
+    };
+    window.addEventListener("scroll", scrolled, true);
+    window.addEventListener("resize", onResize);
+    return function () {
+      window.removeEventListener("scroll", scrolled, true);
+      window.removeEventListener("resize", onResize);
+    };
+  }
+
+  // A null relatedTarget is not a move away: Safari does not focus a clicked
+  // button, so a click inside the popover blurs to nothing. Clicks outside
+  // are left to x-on:click.outside.
+  function focusLeft(root, e) {
+    return !!(e && e.relatedTarget && !root.contains(e.relatedTarget));
+  }
+
   document.addEventListener("alpine:init", function () {
     var Alpine = window.Alpine;
 
@@ -210,16 +265,72 @@
     });
 
     Alpine.data("adminMenu", function () {
+      var stop = null;
       return {
         open: false,
+        pos: {},
+        float: float,
         get expanded() {
           return this.open ? "true" : "false";
         },
+        trigger: function () {
+          return this.$root.querySelector("[aria-haspopup]");
+        },
+        panel: function () {
+          return this.$root.querySelector(".menu-panel");
+        },
         toggle: function () {
-          this.open = !this.open;
+          if (this.open) this.close();
+          else this.show();
+        },
+        show: function () {
+          var self = this;
+          this.open = true;
+          this.place();
+          if (!stop) {
+            stop = whileOpen(function () {
+              return self.panel() || self.$root;
+            }, function () {
+              self.close();
+            }, function () {
+              // A phone's keyboard resizes the window when an input in
+              // the menu takes focus; that must not close it.
+              var a = document.activeElement;
+              var panel = self.panel();
+              if (a && panel && panel.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) self.place();
+              else self.close();
+            });
+          }
+        },
+        place: function () {
+          var self = this;
+          this.pos = { top: "0px", bottom: "auto", left: "0px", right: "auto", "max-height": "" };
+          this.$nextTick(function () {
+            var panel = self.panel();
+            var btn = self.trigger();
+            if (!self.open || !panel || !btn) return;
+            var h = Math.min(panel.scrollHeight + panel.offsetHeight - panel.clientHeight, window.innerHeight * 0.7);
+            self.pos = place(btn, panel.offsetWidth, h, panel.classList.contains("menu-end"), 6);
+          });
         },
         close: function () {
           this.open = false;
+          if (stop) stop();
+          stop = null;
+        },
+        dismiss: function () {
+          if (!this.open) return;
+          var active = document.activeElement;
+          var refocus = !active || active === document.body || this.$root.contains(active);
+          this.close();
+          var btn = this.trigger();
+          if (refocus && btn) btn.focus();
+        },
+        leave: function (e) {
+          if (this.open && focusLeft(this.$root, e)) this.close();
+        },
+        destroy: function () {
+          if (stop) stop();
         },
       };
     });
@@ -256,26 +367,63 @@
     // adminCombobox is a search box whose results the server renders. It
     // sends data-search with the typed text and data-pick with a chosen id.
     Alpine.data("adminCombobox", function () {
+      var stop = null;
       return {
-        shown: true,
+        shown: false,
         active: -1,
+        pos: {},
+        float: float,
         send: function (kind, payload) {
           var name = this.$root.getAttribute(kind);
           if (!name) return;
           payload.field = this.$root.getAttribute("data-field") || "";
           this.$fletch.push(name, payload);
         },
-        search: function (e) {
+        show: function () {
+          var self = this;
           this.shown = true;
+          this.place();
+          if (!stop) {
+            var replace = function () {
+              self.place();
+            };
+            stop = whileOpen(function () {
+              return self.$root.querySelector(".combo-list") || self.$root;
+            }, replace, replace);
+          }
+        },
+        // The list's height changes as results arrive, so it is hung by its
+        // top edge below the control, or by its bottom edge above it.
+        place: function () {
+          var ctl = this.$root.querySelector(".combo-control");
+          if (!ctl) return;
+          var r = ctl.getBoundingClientRect();
+          var s = place(ctl, r.width, 260, false, 4);
+          s.width = r.width + "px";
+          s["max-height"] = s["max-height"] || "260px";
+          this.pos = s;
+        },
+        search: function (e) {
+          this.show();
           this.active = -1;
           this.send("data-search", { q: e.target.value });
         },
         open: function (e) {
-          this.shown = true;
+          this.show();
           if (!this.$root.querySelector(".combo-list")) this.send("data-search", { q: e.target.value });
         },
-        close: function () {
+        close: function (e) {
+          var visible = this.shown && !!this.$root.querySelector(".combo-list, .combo-empty");
+          if (visible && e && e.type === "keydown") e.stopPropagation();
           this.shown = false;
+          if (stop) stop();
+          stop = null;
+        },
+        leave: function (e) {
+          if (this.shown && focusLeft(this.$root, e)) this.close();
+        },
+        destroy: function () {
+          if (stop) stop();
         },
         options: function () {
           return Array.prototype.slice.call(this.$root.querySelectorAll(".combo-opt"));
@@ -302,7 +450,7 @@
           if (o) o.click();
         },
         pick: function (e) {
-          this.shown = false;
+          this.close();
           this.send("data-pick", { id: e.currentTarget.getAttribute("data-id") });
         },
         clear: function () {
@@ -490,6 +638,14 @@
           if (this.open) this.hide();
           else this.show();
         },
+        dismiss: function (e) {
+          if (!this.open) return;
+          e.preventDefault();
+          this.hide();
+        },
+        leave: function (e) {
+          if (this.open && focusLeft(e.currentTarget, e)) this.open = false;
+        },
         search: function () {
           this.active = -1;
           this.$fletch.push("palette.search", { q: this.$refs.q.value });
@@ -612,10 +768,20 @@
       return {
         open: false,
         show: function () {
+          var self = this;
           this.open = true;
+          this.$nextTick(function () {
+            var first = self.$root.querySelector(".dialog-body input:not([type=hidden]), .dialog-body select, .dialog-body textarea") || self.$root.querySelector(".dialog .icon-btn");
+            if (first) first.focus();
+          });
         },
         hide: function () {
+          if (!this.open) return;
+          var active = document.activeElement;
+          var refocus = !active || active === document.body || this.$root.contains(active);
           this.open = false;
+          var btn = this.$root.querySelector(".dialog-trigger");
+          if (refocus && btn) btn.focus();
         },
       };
     });

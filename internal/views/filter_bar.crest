@@ -1,8 +1,8 @@
 <div class="filter-bar">
   {if len(f.D.Filters) > 0}
-  <div class="menu" x-data="adminMenu" x-on:keydown.escape="close">
+  <div class="menu" x-data="adminMenu" x-on:keydown.escape.window="dismiss" x-on:focusout="leave">
     <button type="button" class="btn btn-sm btn-dashed" aria-haspopup="true" x-bind:aria-expanded="expanded" x-on:click="toggle"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>Filter{if f.D.ActiveFilters > 0}<span class="count mono">{f.D.ActiveFilters}</span>{/if}</button>
-    <div class="menu-panel filter-panel" x-show="open" x-cloak x-on:click.outside="close">
+    <div class="menu-panel filter-panel" x-show="open" x-cloak x-effect="float" x-on:click.outside="close">
       {for _, fc := range f.D.Filters key fc.Key}
       <fieldset class="filter-ctl" data-filter={fc.Key} data-input={fc.Input} x-on:change="applyFilter">
         <legend class="filter-label">{fc.Label}</legend>
@@ -25,9 +25,9 @@
   {/if}
   {for _, fc := range f.D.Filters key fc.Key}{if fc.Active}<span class="filter-chip"><span class="fc-label">{fc.Label}</span><span class="fc-value">{fc.Summary}</span><button type="button" class="chip-x" data-filter={fc.Key} aria-label={"Remove filter " + fc.Label} x-on:click="removeFilter"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></span>{/if}{/for}
   <div class="filter-end">
-    <div class="menu" x-data="adminMenu" x-on:keydown.escape="close">
+    <div class="menu" x-data="adminMenu" x-on:keydown.escape.window="dismiss" x-on:focusout="leave">
       <button type="button" class="btn btn-sm" aria-haspopup="true" x-bind:aria-expanded="expanded" x-on:click="toggle"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>{if f.D.ViewName != ""}{f.D.ViewName}{else}Views{/if}</button>
-      <div class="menu-panel menu-end views-panel" x-show="open" x-cloak x-on:click.outside="close">
+      <div class="menu-panel menu-end views-panel" x-show="open" x-cloak x-effect="float" x-on:click.outside="close">
         {if len(f.D.Views) > 0}
         <ul class="menu-list">{for _, sv := range f.D.Views key sv.ID}<li class="view-row"><button type="button" class="menu-item" class:active={sv.Active} data-id={sv.ID} x-on:click="view"><span>{sv.Name}</span>{if sv.Shared}<span class="badge tone-info"><span class="badge-dot"></span>Shared</span>{/if}</button>{if sv.Mine}<button type="button" class="icon-btn" data-id={sv.ID} aria-label={"Delete view " + sv.Name} x-on:click="deleteView"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button>{/if}</li>{/for}</ul>
         {else}<p class="menu-empty">No saved views yet.</p>{/if}
@@ -40,9 +40,9 @@
       </div>
     </div>
     {if len(f.D.ColumnChoices) > 0}
-    <div class="menu" x-data="adminMenu" x-on:keydown.escape="close">
+    <div class="menu" x-data="adminMenu" x-on:keydown.escape.window="dismiss" x-on:focusout="leave">
       <button type="button" class="btn btn-sm" aria-haspopup="true" x-bind:aria-expanded="expanded" x-on:click="toggle"><svg class="icon" aria-hidden="true"><use href="#i-columns"></use></svg>Columns</button>
-      <fieldset class="menu-panel menu-end columns-panel" data-columns x-show="open" x-cloak x-on:click.outside="close" x-on:change="applyColumns">
+      <fieldset class="menu-panel menu-end columns-panel" data-columns x-show="open" x-cloak x-effect="float" x-on:click.outside="close" x-on:change="applyColumns">
         <legend class="filter-label">Columns</legend>
         {for _, cc := range f.D.ColumnChoices key cc.Key}<label class="check"><input type="checkbox" value={cc.Key} checked={cc.On}><span>{cc.Label}</span></label>{/for}
       </fieldset>
