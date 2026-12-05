@@ -71,6 +71,57 @@ func TestControlsAndMutedTextMeetWCAGContrast(t *testing.T) {
 	}
 }
 
+var (
+	commentRE  = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	selectorRE = regexp.MustCompile(`([^{}]+)\{[^{}]*\}`)
+	kindRE     = regexp.MustCompile(`\.k-[a-z]+`)
+)
+
+// A form field and a table cell share the k-<kind> class, so a rule meant
+// for one must name its scope: .field for the field, or a cell-only class
+// (or :not(.field)) for the value.
+func TestKindRulesNameTheirScope(t *testing.T) {
+	css := commentRE.ReplaceAllString(string(adminCSS), "")
+	for _, m := range selectorRE.FindAllStringSubmatch(css, -1) {
+		for _, sel := range splitTop(m[1], ',') {
+			sel = strings.TrimSpace(sel)
+			if strings.HasPrefix(sel, "@") || !kindRE.MatchString(sel) {
+				continue
+			}
+			for _, compound := range splitTop(sel, ' ') {
+				if !kindRE.MatchString(compound) {
+					continue
+				}
+				scoped := strings.Contains(compound, ".field") || strings.Contains(compound, ":not(.field)") ||
+					strings.Contains(compound, ".cell-link") || strings.Contains(compound, ".readonly")
+				if !scoped {
+					t.Errorf("selector %q styles a k-<kind> class without .field, :not(.field), .cell-link, or .readonly, so it also matches the other", sel)
+				}
+			}
+		}
+	}
+}
+
+// splitTop splits s at sep outside parentheses.
+func splitTop(s string, sep byte) []string {
+	var out []string
+	depth, start := 0, 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case sep:
+			if depth == 0 {
+				out = append(out, s[start:i])
+				start = i + 1
+			}
+		}
+	}
+	return append(out, s[start:])
+}
+
 func contrast(a, b string) float64 {
 	la, lb := luminance(a), luminance(b)
 	return (math.Max(la, lb) + 0.05) / (math.Min(la, lb) + 0.05)

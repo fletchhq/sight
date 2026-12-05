@@ -383,7 +383,7 @@ select { appearance: none; padding-right: 34px; }
 .bulk-count { padding: 3px 9px; border-radius: 5px; background: var(--admin-accent); color: var(--admin-on-accent); font-size: 12.5px; }
 .bulk-bar .icon-btn { width: 28px; height: 28px; }
 .thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-hairline); vertical-align: middle; background: var(--admin-sunken); }
-.k-file { display: inline-flex; align-items: center; gap: 6px; }
+.cell-link.k-file { display: inline-flex; align-items: center; gap: 6px; }
 
 /* action dialog */
 .modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px 14px; background: light-dark(rgb(24 24 27 / 38%), rgb(0 0 0 / 66%)); overflow-y: auto; }

@@ -78,6 +78,17 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.noProblems()
 	})
 
+	t.Run("upload-fields-are-grid", func(t *testing.T) {
+		p.t = t
+		open("/admin/kitchen_sink/1/edit")
+		for _, sel := range []string{`.field.k-file`, `.field.k-image`} {
+			if got := p.eval(`getComputedStyle(document.querySelector(` + jsq(sel) + `)).display`); got != "grid" {
+				t.Errorf("%s computes display %q, want grid", sel, got)
+			}
+		}
+		p.noProblems()
+	})
+
 	t.Run("last-row-menu", func(t *testing.T) {
 		p.t = t
 		open("/admin/kitchen_sink")
