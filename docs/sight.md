@@ -236,7 +236,7 @@ Attach widgets to the panel dashboard with `WithDashboard(...)`:
 
 Nock query helpers cover common aggregations: `CountOf`, `SumOf`, and `TrendOf`.
 
-Metric options and types: `.Ranges(...)`, `.LowerIsBetter()`, `.Help(...)`, `Range.Previous`, `RangeDef.Resolve`, `Bucket` (`Day`, `Week`, `Month`), and `Tone` (`Neutral`, `Info`).
+Metric options and types: `.Ranges(...)`, `.LowerIsBetter()`, `.Snapshot()` (a figure of now, such as pending jobs, shown with no comparison to the previous range), `.Help(...)`, `Range.Previous`, `RangeDef.Resolve`, `Bucket` (`Day`, `Week`, `Month`), and `Tone` (`Neutral`, `Info`).
 
 Charts render on the server as accessible SVG (`role="img"`, `<title>`, `aria-label`) with zero JavaScript charting libraries. Each widget runs in isolation: if one widget query fails, that card shows an error state while the rest of the dashboard still renders. Custom dashboard integrations can hook into `Panel.MountDashboard` and `Panel.DashboardEvent`.
 
@@ -289,6 +289,8 @@ Creates, updates, deletes, exports, and actions write an `audit.Record` with act
 Denied attempts are recorded as `denied`, covering missing panel access (`admin.access`), resource or row denials (`admin.<kind>.<view>`), refused form events or fields, denied actions, and denied deletes.
 
 With `WithTxAudit(sight.SQLAudit)`, the audit row writes inside the mutation's database transaction; if audit fails, the write rolls back. `sight.SQLAudit` targets the `fletch_audit_log` table from `audit/postgres` (SQLite works with the same columns). Marking a panel or action with `RequireTxAudit` without configuring `WithTxAudit` is caught at check time by `W0707`.
+
+Custom pages and plugins record their own events with `sight.Audit(ctx, action, resource, meta)`, always a success, or `sight.AuditEvent(ctx, audit.Event{...})`, which keeps the event's `Outcome` so failures and denials are recorded as such. Inside `sight.Tx` both join the transaction under `WithTxAudit`; outside one, `AuditEvent` uses the panel's recorder or, with only `WithTxAudit`, a transaction of its own.
 
 Events of an impersonated request keep the impersonated user as `Actor` and add `impersonator_id`, the real user, to `Metadata`, whether or not the panel has `WithImpersonation`.
 

@@ -242,6 +242,7 @@ type Metric struct {
 	link        string
 	linkLabel   string
 	lowerBetter bool
+	snapshot    bool
 	shape       string
 	help        string
 	errs        []error
@@ -400,6 +401,11 @@ func (m *Metric) Link(url string, label ...string) *Metric {
 
 // LowerIsBetter shows a falling value as good news.
 func (m *Metric) LowerIsBetter() *Metric { m.lowerBetter = true; return m }
+
+// Snapshot marks a value metric as a figure of now, such as a queue's
+// pending jobs, that no range changes: it shows the current value with no
+// comparison to the previous range.
+func (m *Metric) Snapshot() *Metric { m.snapshot = true; return m }
 
 // Help is a short note under the title.
 func (m *Metric) Help(s string) *Metric { m.help = s; return m }
@@ -599,6 +605,9 @@ func (m *Metric) compute(ctx context.Context, r Range, loc *time.Location) (ui.W
 			return d, err
 		}
 		d.Value = m.format(v.Current)
+		if m.snapshot {
+			break
+		}
 		d.Compare = "vs. " + m.format(v.Previous)
 		d.Delta, d.DeltaTone, d.DeltaIcon = deltaOf(v, m.lowerBetter)
 	case kindTrend:

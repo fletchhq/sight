@@ -207,6 +207,32 @@ func Audit(ctx context.Context, action, resource string, meta map[string]any) er
 	return record(ctx, rec, ev)
 }
 
+// AuditEvent records ev with its own Outcome, for plugins and custom pages
+// that report failures and denials too. Inside a write or Tx it joins the
+// transaction when the panel has WithTxAudit. Outside one it goes to the
+// panel's recorder, or, on a panel with only WithTxAudit, in a transaction
+// of its own. Actor, request ID, and IP come from ctx when ev leaves them
+// empty.
+func AuditEvent(ctx context.Context, ev audit.Event) error {
+	ctx = adminContext(ctx)
+	p := panelFrom(ctx)
+	if p == nil {
+		return errors.New("sight: AuditEvent needs a panel request context")
+	}
+	if tx := CurrentTx(ctx); tx != nil && p.txRec != nil {
+		return record(ctx, p.txRec(tx), ev)
+	}
+	if rec := p.postRecorder(ctx); rec != nil {
+		return record(ctx, rec, ev)
+	}
+	if p.txRec != nil && p.hasTx() {
+		return p.runTx(ctx, func(ctx context.Context, tx any) error {
+			return record(ctx, p.txRec(tx), ev)
+		})
+	}
+	return audit.ErrNoRecorder
+}
+
 var auditTable = nock.T("fletch_audit_log")
 
 // SQLAudit returns a recorder that writes to the fletch_audit_log table of
