@@ -5,3 +5,6 @@ coverage.out
 .DS_Store
 *.swp
 *~
+
+# editor build (maintainers only)
+richtext/editor/_build/node_modules/

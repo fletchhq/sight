@@ -1,0 +1,127 @@
+[
+  {
+    "name": "heading levels",
+    "markdown": "# H1\n\n## H2\n\n### H3\n\n#### H4\n\n##### H5\n\n###### H6",
+    "html": "<h1>H1</h1>\n<h2>H2</h2>\n<h3>H3</h3>\n<h4>H4</h4>\n<h5>H5</h5>\n<h6>H6</h6>\n"
+  },
+  {
+    "name": "inline marks",
+    "markdown": "**bold** _italic_ ~~strike~~ `code` and **_both_**",
+    "html": "<p><strong>bold</strong> <em>italic</em> <del>strike</del> <code>code</code> and <strong><em>both</em></strong></p>\n"
+  },
+  {
+    "name": "link with title",
+    "markdown": "[Sight](https://example.com/docs \"The docs\") and [plain](/relative)",
+    "html": "<p><a href=\"https://example.com/docs\" title=\"The docs\">Sight</a> and <a href=\"/relative\">plain</a></p>\n"
+  },
+  {
+    "name": "autolink",
+    "markdown": "<https://example.com>",
+    "html": "<p><a href=\"https://example.com\">https://example.com</a></p>\n"
+  },
+  {
+    "name": "image with title",
+    "markdown": "![A cat](/media/cat.png \"Cat\") and ![](/x.png)",
+    "html": "<p><img src=\"/media/cat.png\" alt=\"A cat\" title=\"Cat\"> and <img src=\"/x.png\" alt=\"\"></p>\n"
+  },
+  {
+    "name": "bullet list",
+    "markdown": "- one\n- two\n- three",
+    "html": "<ul>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ul>\n"
+  },
+  {
+    "name": "ordered list",
+    "markdown": "1. one\n2. two\n3. three",
+    "html": "<ol>\n<li>one</li>\n<li>two</li>\n<li>three</li>\n</ol>\n"
+  },
+  {
+    "name": "ordered list start",
+    "markdown": "3. three\n4. four",
+    "html": "<ol start=\"3\">\n<li>three</li>\n<li>four</li>\n</ol>\n"
+  },
+  {
+    "name": "nested lists",
+    "markdown": "- a\n  - a.1\n  - a.2\n    1. deep\n- b",
+    "html": "<ul>\n<li>a\n<ul>\n<li>a.1</li>\n<li>a.2\n<ol>\n<li>deep</li>\n</ol>\n</li>\n</ul>\n</li>\n<li>b</li>\n</ul>\n"
+  },
+  {
+    "name": "loose list",
+    "markdown": "- first\n\n- second",
+    "html": "<ul>\n<li>\n<p>first</p>\n</li>\n<li>\n<p>second</p>\n</li>\n</ul>\n"
+  },
+  {
+    "name": "task list",
+    "markdown": "- [ ] todo\n- [x] done\n- [ ] more",
+    "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> todo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li>\n<li><input disabled=\"\" type=\"checkbox\"> more</li>\n</ul>\n"
+  },
+  {
+    "name": "mixed task list",
+    "markdown": "- [x] done\n- plain",
+    "html": "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done</li>\n<li>plain</li>\n</ul>\n"
+  },
+  {
+    "name": "nested task list",
+    "markdown": "- [ ] parent\n  - [x] child",
+    "html": "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> parent\n<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> child</li>\n</ul>\n</li>\n</ul>\n"
+  },
+  {
+    "name": "blockquote",
+    "markdown": "> quoted\n>\n> second paragraph",
+    "html": "<blockquote>\n<p>quoted</p>\n<p>second paragraph</p>\n</blockquote>\n"
+  },
+  {
+    "name": "nested blockquote",
+    "markdown": "> outer\n>\n> > inner",
+    "html": "<blockquote>\n<p>outer</p>\n<blockquote>\n<p>inner</p>\n</blockquote>\n</blockquote>\n"
+  },
+  {
+    "name": "fenced code with language",
+    "markdown": "```go\nfunc main() {\n\tprintln(\"hi\")\n}\n```",
+    "html": "<pre><code class=\"language-go\">func main() {\n\tprintln(\"hi\")\n}\n</code></pre>\n"
+  },
+  {
+    "name": "fenced code without language",
+    "markdown": "```\nplain text\n```",
+    "html": "<pre><code>plain text\n</code></pre>\n"
+  },
+  {
+    "name": "fence longer than content backticks",
+    "markdown": "````md\n```\ninner\n```\n````",
+    "html": "<pre><code class=\"language-md\">```\ninner\n```\n</code></pre>\n"
+  },
+  {
+    "name": "horizontal rule",
+    "markdown": "above\n\n---\n\nbelow",
+    "html": "<p>above</p>\n<hr>\n<p>below</p>\n"
+  },
+  {
+    "name": "table with alignment",
+    "markdown": "| Left | Center | Right | Default |\n| :-- | :-: | --: | --- |\n| 1 | 2 | 3 | 4 |\n| **b** | `c` | [l](/x) | _i_ |",
+    "html": "<table>\n<thead>\n<tr>\n<th align=\"left\">Left</th>\n<th align=\"center\">Center</th>\n<th align=\"right\">Right</th>\n<th>Default</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">1</td>\n<td align=\"center\">2</td>\n<td align=\"right\">3</td>\n<td>4</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>b</strong></td>\n<td align=\"center\"><code>c</code></td>\n<td align=\"right\"><a href=\"/x\">l</a></td>\n<td><em>i</em></td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+    "name": "table with escaped pipe",
+    "markdown": "| a \\| b | c |\n| --- | --- |\n| 1 | 2 |",
+    "html": "<table>\n<thead>\n<tr>\n<th>a | b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n"
+  },
+  {
+    "name": "hard break",
+    "markdown": "line one\\\nline two",
+    "html": "<p>line one<br>\nline two</p>\n"
+  },
+  {
+    "name": "escaped markdown",
+    "markdown": "1\\. not a list\n\n\\*not emphasis\\*\n\n\\# not a heading",
+    "html": "<p>1. not a list</p>\n<p>*not emphasis*</p>\n<p># not a heading</p>\n"
+  },
+  {
+    "name": "inline code with backtick",
+    "markdown": "`` a`b ``",
+    "html": "<p><code>a`b</code></p>\n"
+  },
+  {
+    "name": "image inside link",
+    "markdown": "[![logo](/logo.png)](https://example.com)",
+    "html": "<p><a href=\"https://example.com\"><img src=\"/logo.png\" alt=\"logo\"></a></p>\n"
+  }
+]
