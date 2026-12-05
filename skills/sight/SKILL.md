@@ -1,0 +1,38 @@
+---
+name: sight
+description: "Use when building or changing a Sight back-office panel or plugin: resources, fields, actions, dashboards, trash, impersonation."
+---
+
+# Sight
+
+Read when a change touches `github.com/fletchhq/sight`, a resource, a panel, or a plugin.
+
+## Rules
+
+- Build a panel with `sight.New(id, sight.WithPolicy(policy), sight.WithSubject(fn), ...)`; both options are required. `panel.Register(resources...)`, then `fletch.MountAdmin(app, panel)` serves it under `/<id>` (`sight.WithPath("/partners")` for another prefix).
+- A panel on a host of its own: `sight.WithPath("/")` plus `fletch.MountAdminHost(app, "admin.example.com", panel)`. `MountAdmin` refuses a root panel; infrastructure paths (`/healthz`, `/assets`, `/_fletch`) still reach the host.
+- Generate instead of hand-writing: `fletch make resource <Name> --module m [--table t]` and `fletch make admin-page <Name> [--record <resource>]`.
+- Resources read and write through `sight.NockRepo[T](table, idCol, ...)`. Give every repo `sight.Scope(fn)` for tenant data, or `sight.Unscoped()` on purpose (W0708). `sight.Version(col)` adds optimistic locking.
+- Access is RBAC: `<id>:access`, `<kind>:list|view|create|update|delete`, row checks, field `Can`/`CanEdit`, and `<kind>:<action>`. Mark private fields `.Sensitive()` and give them a `Can` (W0704).
+- Audit writes in the same transaction with `sight.WithTxAudit(sight.SQLAudit)`; `RequireTxAudit` without it is W0707.
+- Trash: `sight.SoftDelete(col)` on the `NockRepo` and `sight.WithSoftDeletes()` on the resource add the Trashed filter and the Restore and Force delete actions, which need `<kind>:restore` and `<kind>:force_delete`.
+- Impersonation: `sight.WithImpersonation(im)` adds the exit button to the banner; start one from your own action with `im.Start`.
+- Include `sight.Tables` in the Nock schema so `fletch db generate` creates the panel's state tables; Sight never runs DDL.
+- Package a feature as a `sight.Plugin`: `PluginID()` matching `[a-z][a-z0-9-]*` and `Install(in *sight.Installer) error`, which declares resources, pages, widgets, nav, and a same-origin stylesheet and does no I/O. Install with `sight.WithPlugins(...)` or `panel.Use(...)` before serving. A failed install leaves nothing behind. Plugins get no extra privileges and the installer exposes no panel services.
+- Styling uses the `--admin-*` CSS tokens with `light-dark()`; plugin CSS is a same-origin file, never inline.
+
+## Tools
+
+- `fletch ax inspect admin --json` lists panels, resources, and installed plugins.
+- `fletch check --json` runs the W0700 to W0709 diagnostics.
+
+## Docs
+
+- `docs/sight.md` and `docs/plugins.md` in the Sight repo.
+
+## Done when
+
+- [ ] `fletch check --json` reports no W0700 to W0709.
+- [ ] Every resource is scoped or deliberately `Unscoped`, and `sighttest.LeakScan` passes for each subject.
+- [ ] Writes are audited, inside the transaction when the panel has `WithTxAudit`.
+- [ ] A plugin's permissions appear in `panel.Permissions()` and its roles are seeded.
