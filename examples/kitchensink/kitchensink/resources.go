@@ -71,6 +71,8 @@ var (
 	SinkStartsAt   = nock.NewCol[time.Time]("sink_items", "starts_at")
 	SinkAttachment = nock.NewCol[string]("sink_items", "attachment")
 	SinkCover      = nock.NewCol[string]("sink_items", "cover")
+	SinkGallery    = nock.NewCol[[]byte]("sink_items", "gallery")
+	SinkChangeNote = nock.NewCol[string]("sink_items", "change_note")
 	SinkCategory   = nock.NewCol[string]("sink_items", "category")
 	SinkOwner      = nock.NewCol[int64]("sink_items", "owner_id")
 	SinkSecret     = nock.NewCol[string]("sink_items", "secret")
@@ -158,6 +160,8 @@ type SinkItem struct {
 	StartsAt   *time.Time `db:"starts_at"`
 	Attachment string     `db:"attachment"`
 	Cover      string     `db:"cover"`
+	Gallery    []byte     `db:"gallery"`
+	ChangeNote string     `db:"change_note"`
 	Category   string     `db:"category"`
 	OwnerID    *int64     `db:"owner_id"`
 	Secret     string     `db:"secret"`
@@ -170,7 +174,7 @@ func (it *SinkItem) assignments(now time.Time) []nock.Assignment {
 		SinkQuantity.Set(it.Quantity), SinkRatio.Set(it.Ratio), SinkPrice.Set(it.PriceCents), SinkFeatured.Set(it.Featured),
 		SinkActive.Set(it.Active), SinkColor.Set(it.Color), SinkStatus.Set(it.Status), SinkKind.Set(it.Kind), SinkSize.Set(it.Size),
 		SinkChannels.Set(it.Channels), SinkKeywords.Set(it.Keywords), SinkCategory.Set(it.Category), SinkSecret.Set(it.Secret),
-		SinkUpdatedAt.Set(now),
+		SinkAttachment.Set(it.Attachment), SinkCover.Set(it.Cover), SinkGallery.Set(it.Gallery), SinkUpdatedAt.Set(now),
 	}
 	if it.Settings != nil {
 		as = append(as, SinkSettings.Set(it.Settings))
@@ -323,74 +327,97 @@ func OrderResource(users *sight.Resource[User, int64], products *sight.Resource[
 // record page. It has exactly three seeded rows.
 func SinkResource(cats *sight.Resource[Category, string], users *sight.Resource[User, int64], tags *sight.Resource[Tag, int64], notes *sight.Resource[Note, int64]) *sight.Resource[SinkItem, int64] {
 	repo := sight.NockRepo[SinkItem](SinkItems, SinkID, sight.Unscoped(), sight.Version(SinkUpdatedAt))
+	files := sight.Upload{Prefix: "sink/files", MaxBytes: 5 << 20, Accept: []string{"application/pdf", "text/plain"}}
 	return sight.NewResource("kitchen_sink", repo, sight.Labels("Kitchen sink item", "Kitchen Sink"),
 		sight.Icon("box"), sight.InGroup("Kitchen Sink"), sight.NavOrder(1), sight.Kind("sink"), sight.DefaultSort("name", false), sight.GlobalSearch(5)).
 		Key(func(it *SinkItem) int64 { return it.ID }).
 		Title(func(it *SinkItem) string { return it.Name }).
 		Subtitle(func(it *SinkItem) string { return it.Email }).
-		Fields(
-			sight.Text("name", sight.Get(func(it *SinkItem) string { return it.Name })).Col(SinkName).Required().MinLen(3).MaxLen(80).
-				Placeholder("A short name").Help("Text: required, 3 to 80 characters. Read-only once archived.").Sortable().Searchable().
-				ReadOnlyWhen(func(_ context.Context, it *SinkItem) bool { return it.Status == "archived" }),
-			sight.Text("email", sight.Get(func(it *SinkItem) string { return it.Email })).Col(SinkEmail).Email().Searchable().HideFromIndex(),
-			sight.Text("website", sight.Get(func(it *SinkItem) string { return it.Website })).Col(SinkWebsite).URL().
-				Link(func(it *SinkItem) string { return it.Website }).HideFromIndex(),
-			sight.Badge("health", func(it *SinkItem) (string, sight.Tone) {
-				switch {
-				case !it.Active:
-					return "Inactive", sight.Neutral
-				case it.Quantity == 0:
-					return "Empty", sight.Danger
-				case it.Quantity < 5:
-					return "Low", sight.Warning
-				}
-				return "Healthy", sight.Success
-			}).Label("Health"),
-			sight.Status("status", sight.Get(func(it *SinkItem) string { return it.Status }), sinkStatus...).Col(SinkStatus).Required().Editable().Sortable(),
-			sight.Select("color", sight.Get(func(it *SinkItem) string { return it.Color }), colors...).Col(SinkColor).Required().HideFromIndex(),
-			sight.BelongsTo("category", sight.Get(func(it *SinkItem) string { return it.Category }), cats).Col(SinkCategory).Required().
-				Help("BelongsTo with a string key: type to search, click away or press Escape to close."),
-			sight.BelongsTo("owner_id", sight.GetNull(func(it *SinkItem) *int64 { return it.OwnerID }), users).Col(SinkOwner).Label("Owner").Nullable().
-				Help("BelongsTo with an int64 key, nullable.").HideFromIndex(),
-			sight.Number("quantity", sight.Get(func(it *SinkItem) int64 { return it.Quantity })).Col(SinkQuantity).Min(0).Max(10000).Suffix("units").Sortable(),
-			sight.Number("ratio", sight.Get(func(it *SinkItem) float64 { return it.Ratio })).Col(SinkRatio).Step("0.01").Min(0).HideFromIndex(),
-			sight.Money("price_cents", sight.Get(func(it *SinkItem) int64 { return it.PriceCents }), "USD").Col(SinkPrice).Label("Price").Min(0).Sortable().AuditValues(),
-			sight.Boolean("featured", sight.Get(func(it *SinkItem) bool { return it.Featured })).Col(SinkFeatured).HideFromIndex(),
-			sight.Toggle("active", sight.Get(func(it *SinkItem) bool { return it.Active })).Col(SinkActive).HideFromIndex(),
-			sight.Select("kind", sight.Get(func(it *SinkItem) string { return it.Kind }), kinds...).Col(SinkKind).Required().HideFromIndex(),
-			sight.Select("size", sight.Get(func(it *SinkItem) string { return it.Size })).Col(SinkSize).
-				DependsOn("kind").
-				OptionsFunc(func(_ context.Context, vals sight.Values) ([]sight.Option, error) {
-					kind, _ := sight.ValueOf[string](vals, "kind")
-					return sizes[kind], nil
-				}).
-				DefaultFunc(func(_ context.Context, vals sight.Values) string {
-					kind, _ := sight.ValueOf[string](vals, "kind")
-					if opts := sizes[kind]; len(opts) > 0 {
-						return opts[0].Value
+		Sections(
+			sight.Section[SinkItem]("Basics",
+				sight.Text("name", sight.Get(func(it *SinkItem) string { return it.Name })).Col(SinkName).Required().MinLen(3).MaxLen(80).
+					Placeholder("A short name").Help("Text: required, 3 to 80 characters. Read-only once archived. Span(2): both columns.").Sortable().Searchable().Span(2).
+					ReadOnlyWhen(func(_ context.Context, it *SinkItem) bool { return it.Status == "archived" }),
+				sight.Text("email", sight.Get(func(it *SinkItem) string { return it.Email })).Col(SinkEmail).Email().Searchable().HideFromIndex(),
+				sight.Text("website", sight.Get(func(it *SinkItem) string { return it.Website })).Col(SinkWebsite).URL().
+					Link(func(it *SinkItem) string { return it.Website }).HideFromIndex(),
+				sight.Status("status", sight.Get(func(it *SinkItem) string { return it.Status }), sinkStatus...).Col(SinkStatus).Required().Editable().Sortable(),
+				sight.Select("color", sight.Get(func(it *SinkItem) string { return it.Color }), colors...).Col(SinkColor).Required().HideFromIndex(),
+				sight.BelongsTo("category", sight.Get(func(it *SinkItem) string { return it.Category }), cats).Col(SinkCategory).Required().
+					Help("BelongsTo with a string key: type to search, click away or press Escape to close."),
+				sight.BelongsTo("owner_id", sight.GetNull(func(it *SinkItem) *int64 { return it.OwnerID }), users).Col(SinkOwner).Label("Owner").Nullable().
+					Help("BelongsTo with an int64 key, nullable.").HideFromIndex(),
+				sight.Select("kind", sight.Get(func(it *SinkItem) string { return it.Kind }), kinds...).Col(SinkKind).Required().HideFromIndex(),
+				sight.Select("size", sight.Get(func(it *SinkItem) string { return it.Size })).Col(SinkSize).
+					DependsOn("kind").
+					OptionsFunc(func(_ context.Context, vals sight.Values) ([]sight.Option, error) {
+						kind, _ := sight.ValueOf[string](vals, "kind")
+						return sizes[kind], nil
+					}).
+					DefaultFunc(func(_ context.Context, vals sight.Values) string {
+						kind, _ := sight.ValueOf[string](vals, "kind")
+						if opts := sizes[kind]; len(opts) > 0 {
+							return opts[0].Value
+						}
+						return ""
+					}).Help("Options depend on Kind.").HideFromIndex(),
+				sight.Text("secret", sight.Get(func(it *SinkItem) string { return it.Secret })).Col(SinkSecret).
+					Can("sink:see-secret").CanEdit("sink:edit-secret").Sensitive().Help("Can + CanEdit + Sensitive: left out of exports and search.").HideFromIndex(),
+			).Help("Two columns by default; BelongsTo shows the value with Change and Clear."),
+			sight.Section[SinkItem]("Stock and price",
+				sight.Number("quantity", sight.Get(func(it *SinkItem) int64 { return it.Quantity })).Col(SinkQuantity).Min(0).Max(10000).Suffix("units").Sortable().
+					Action(restock()).Help("Field.Action: Restock… sits beside the value on the detail page."),
+				sight.Number("ratio", sight.Get(func(it *SinkItem) float64 { return it.Ratio })).Col(SinkRatio).Step("0.01").Min(0).HideFromIndex(),
+				sight.Money("price_cents", sight.Get(func(it *SinkItem) int64 { return it.PriceCents }), "USD").Col(SinkPrice).Label("Price").Min(0).Sortable().AuditValues(),
+				sight.Date("due_on", sight.GetNull(func(it *SinkItem) *time.Time { return it.DueOn })).Col(SinkDueOn).Label("Due").Nullable().Sortable().
+					DependsOn("active").
+					VisibleWhen(func(_ context.Context, vals sight.Values) bool {
+						on, _ := sight.ValueOf[bool](vals, "active")
+						return on
+					}),
+				sight.DateTime("starts_at", sight.GetNull(func(it *SinkItem) *time.Time { return it.StartsAt })).Col(SinkStartsAt).Label("Starts").Nullable().HideFromIndex(),
+				sight.Boolean("featured", sight.Get(func(it *SinkItem) bool { return it.Featured })).Col(SinkFeatured).HideFromIndex().
+					Help("Boolean: a checkbox on the card."),
+				sight.Toggle("active", sight.Get(func(it *SinkItem) bool { return it.Active })).Col(SinkActive).HideFromIndex(),
+			),
+			sight.Section[SinkItem]("Content",
+				sight.Textarea("summary", sight.Get(func(it *SinkItem) string { return it.Summary })).Col(SinkSummary).Rows(3).HideFromIndex(),
+				sight.Markdown("body", sight.Get(func(it *SinkItem) string { return it.Body })).Col(SinkBody).HideFromIndex(),
+				sight.MultiSelect("channels", sight.Get(func(it *SinkItem) []string { return list(it.Channels) }), channels...).ColJSON(SinkChannels).HideFromIndex(),
+				sight.Tags("keywords", sight.Get(func(it *SinkItem) []string { return list(it.Keywords) })).ColJSON(SinkKeywords).
+					Placeholder("Type and press Enter").HideFromIndex(),
+				sight.JSON("settings", sight.GetNull(func(it *SinkItem) *[]byte { return nullBytes(it.Settings) })).Col(SinkSettings).Nullable().HideFromIndex(),
+				sight.KeyValue("labels", sight.GetNull(func(it *SinkItem) *[]byte { return nullBytes(it.Labels) })).Col(SinkLabels).Nullable().HideFromIndex(),
+				sight.Text[SinkItem]("change_note", nil).Col(SinkChangeNote).Label("Change note").
+					Help("WriteOnly: an input with no getter, written to its column and never read back.").WriteOnly(),
+			).Columns(1),
+			sight.Section[SinkItem]("Files",
+				sight.File("attachment", sight.Get(func(it *SinkItem) string { return it.Attachment }), files).Col(SinkAttachment).HideFromIndex().
+					Help("File: Remove brings the drop zone back."),
+				sight.Image("cover", sight.Get(func(it *SinkItem) string { return it.Cover }), sight.Upload{Prefix: "sink/covers", MaxBytes: 2 << 20}).Col(SinkCover).HideFromIndex().
+					Help("Image: the drop zone or the image, never both."),
+				sight.Images("gallery", sight.Get(func(it *SinkItem) []string { return list(it.Gallery) }),
+					sight.Upload{Prefix: "sink/gallery", MaxBytes: 2 << 20, MaxFiles: 6}).ColJSON(SinkGallery).HideFromIndex().
+					Help("Images: thumbnails inside one drop zone, up to six."),
+			).Help("Uploads go to memory storage."),
+			sight.Section[SinkItem]("Record",
+				sight.Badge("health", func(it *SinkItem) (string, sight.Tone) {
+					switch {
+					case !it.Active:
+						return "Inactive", sight.Neutral
+					case it.Quantity == 0:
+						return "Empty", sight.Danger
+					case it.Quantity < 5:
+						return "Low", sight.Warning
 					}
-					return ""
-				}).Help("Options depend on Kind.").HideFromIndex(),
-			sight.MultiSelect("channels", sight.Get(func(it *SinkItem) []string { return list(it.Channels) }), channels...).ColJSON(SinkChannels).HideFromIndex(),
-			sight.Tags("keywords", sight.Get(func(it *SinkItem) []string { return list(it.Keywords) })).ColJSON(SinkKeywords).
-				Placeholder("Type and press Enter").HideFromIndex(),
-			sight.Date("due_on", sight.GetNull(func(it *SinkItem) *time.Time { return it.DueOn })).Col(SinkDueOn).Label("Due").Nullable().Sortable().
-				DependsOn("active").
-				VisibleWhen(func(_ context.Context, vals sight.Values) bool {
-					on, _ := sight.ValueOf[bool](vals, "active")
-					return on
-				}),
-			sight.DateTime("starts_at", sight.GetNull(func(it *SinkItem) *time.Time { return it.StartsAt })).Col(SinkStartsAt).Label("Starts").Nullable().HideFromIndex(),
-			sight.Textarea("summary", sight.Get(func(it *SinkItem) string { return it.Summary })).Col(SinkSummary).Rows(3).HideFromIndex(),
-			sight.Markdown("body", sight.Get(func(it *SinkItem) string { return it.Body })).Col(SinkBody).HideFromIndex(),
-			sight.JSON("settings", sight.GetNull(func(it *SinkItem) *[]byte { return nullBytes(it.Settings) })).Col(SinkSettings).Nullable().HideFromIndex(),
-			sight.KeyValue("labels", sight.GetNull(func(it *SinkItem) *[]byte { return nullBytes(it.Labels) })).Col(SinkLabels).Nullable().HideFromIndex(),
-			sight.File("attachment", sight.Get(func(it *SinkItem) string { return it.Attachment }),
-				sight.Upload{Prefix: "sink/files", MaxBytes: 5 << 20, Accept: []string{"application/pdf", "text/plain"}}).Col(SinkAttachment).HideFromIndex(),
-			sight.Image("cover", sight.Get(func(it *SinkItem) string { return it.Cover }), sight.Upload{Prefix: "sink/covers", MaxBytes: 2 << 20}).Col(SinkCover).HideFromIndex(),
-			sight.Text("secret", sight.Get(func(it *SinkItem) string { return it.Secret })).Col(SinkSecret).
-				Can("sink:see-secret").CanEdit("sink:edit-secret").Sensitive().Help("Can + CanEdit + Sensitive: left out of exports and search.").HideFromIndex(),
-			sight.DateTime("updated_at", sight.Get(func(it *SinkItem) time.Time { return it.UpdatedAt })).Label("Updated").OnlyOnDetail(),
+					return "Healthy", sight.Success
+				}).Label("Health"),
+				sight.DateTime("updated_at", sight.Get(func(it *SinkItem) time.Time { return it.UpdatedAt })).Label("Updated").OnlyOnDetail(),
+				sight.Text("contact", sight.Get(func(it *SinkItem) string { return it.Email })).Label("Contact").ReadOnly().HideFromIndex(),
+				sight.Text("site", sight.Get(func(it *SinkItem) string { return it.Website })).Label("Site").ReadOnly().HideWhenEmpty().HideFromIndex(),
+				sight.File("spec", sight.Get(func(it *SinkItem) string { return it.Attachment }), files).
+					Label("Spec sheet").ReadOnly().HideWhenEmpty().HideFromIndex(),
+			).Aside(),
 		).
 		Filters(
 			sight.FilterIn(SinkStatus, "Status", sinkStatus...),

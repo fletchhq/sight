@@ -40,7 +40,11 @@ func NewApp(ctx context.Context, db *sqlite.DB, cfg Config) (*fletch.App, error)
 	if err != nil {
 		return nil, err
 	}
-	app := fletch.New(fletch.WithNock(db), fletch.WithAuth(cfg.Auth), fletch.WithStorage(storage.Memory()),
+	store := storage.Memory()
+	if err := SeedFiles(ctx, store); err != nil {
+		return nil, err
+	}
+	app := fletch.New(fletch.WithNock(db), fletch.WithAuth(cfg.Auth), fletch.WithStorage(store),
 		fletch.WithImageOptions(images.WithAuthorizer(sight.ImageAuthorizer(nil))))
 	RegisterJobs(app.Quiver())
 	app.Use(append(cfg.Middleware, csrf)...)

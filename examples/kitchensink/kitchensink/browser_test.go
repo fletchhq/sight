@@ -113,6 +113,22 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.noProblems()
 	})
 
+	t.Run("upload-remove-brings-the-picker-back", func(t *testing.T) {
+		p.t = t
+		open("/admin/kitchen_sink/1/edit")
+		cover := `.dropzone[data-field="cover"]`
+		if got := p.eval(`String(!!document.querySelector(` + jsq(cover+` .dz-input`) + `))`); got != "false" {
+			t.Fatal("the filled cover shows its picker beside the image")
+		}
+		if n := p.eval(`String(document.querySelectorAll('.dropzone[data-field="gallery"] .dz-target .dz-item-remove').length)`); n != "2" {
+			t.Fatalf("the gallery zone holds %s removable tiles, want 2", n)
+		}
+		p.eval(`(() => { document.querySelector(` + jsq(cover) + `).scrollIntoView({block: "center"}); return "" })()`)
+		p.click(cover + ` .dz-remove`)
+		p.waitFor("picker back", `String(!!document.querySelector(`+jsq(cover+` .dz-input`)+`) && !document.querySelector(`+jsq(cover+` .dz-current`)+`))`, "true")
+		p.noProblems()
+	})
+
 	t.Run("markdown-preview", func(t *testing.T) {
 		p.t = t
 		open("/admin/kitchen_sink/1/edit")

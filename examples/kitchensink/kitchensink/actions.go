@@ -111,6 +111,22 @@ func adjust(cats *sight.Resource[Category, string]) sight.ActionDef[SinkItem, in
 		})
 }
 
+// RestockInput is the restock action's form.
+type RestockInput struct{ Units int64 }
+
+// restock is a row action shown beside the quantity field on the detail
+// page, through Field.Action, instead of in the page's action bar.
+func restock() sight.ActionDef[SinkItem, int64] {
+	return sight.Action[SinkItem, int64, RestockInput]("restock", "Restock…").Row().
+		Form(sight.InNumber("units", func(in *RestockInput) *int64 { return &in.Units }).Label("Units to add").Required().Min(1).Max(1000)).
+		Run(func(ctx context.Context, rows []*SinkItem, in RestockInput, _ sight.RunInfo) (sight.Result, error) {
+			if err := touch(ctx, []int64{rows[0].ID}, SinkQuantity.Set(rows[0].Quantity+in.Units)); err != nil {
+				return nil, err
+			}
+			return sight.Toastf("Restocked %s", rows[0].Name), nil
+		})
+}
+
 // archive is a destructive row and bulk action behind a confirmation.
 func archive() sight.ActionDef[SinkItem, int64] {
 	return sight.Action[SinkItem, int64, struct{}]("archive", "Archive").Both().
