@@ -1,6 +1,6 @@
 # Sight
 
-Back-office panels from typed Go definitions, for [Fletch](https://github.com/fletchhq/fletch) apps or any `net/http` server.
+A general-purpose dashboard and admin panel builder driven by typed Go definitions, for [Fletch](https://github.com/fletchhq/fletch) apps or any `net/http` server. It works for back-office admin panels or any custom dashboard.
 
 A panel gives you indexes with search, sort, filters, lenses, saved views, and CSV export; detail views with relation managers; create and edit forms; typed sync and queued actions; signed uploads; SVG dashboard metrics; a command palette; and custom pages. Every request and Live event is checked against an `rbac` policy and every write is audited. Pure Go (`CGO_ENABLED=0`), no Node, strict CSP.
 
@@ -41,6 +41,10 @@ scripts/lint.sh
 ```
 
 `scripts/lint.sh` needs golangci-lint v2.15.0. `examples/shop` is a separate module that uses a local `replace` for Sight.
+
+## Docs & agent skills
+
+When `github.com/fletchhq/sight` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
 
 ## License
 
