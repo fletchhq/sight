@@ -45,17 +45,43 @@ func (rt *resRT[T, ID]) detail(ctx context.Context, rawID string, withTrashed bo
 	if trashed {
 		d.Subtitle = strings.TrimPrefix(d.Subtitle+" · In the trash", " · ")
 	}
+	inline := map[string]views.ActionButton{}
+	var inlineOrder []string
+	for _, a := range rt.actions {
+		am := a.actionMeta()
+		if am.mode&modeRow == 0 || !offeredOn(am, trashed) || rt.p.require(ctx, am.perm(m.kind), row) != nil || !a.available(ctx, row) {
+			continue
+		}
+		b := views.ActionButton{Label: am.label, Key: am.key, Resource: m.slug, Row: rt.formatID(id), Destructive: am.destructive}
+		if field, ok := rt.fieldActions[am.key]; ok {
+			inline[field] = b
+			inlineOrder = append(inlineOrder, field)
+			continue
+		}
+		d.Actions = append(d.Actions, b)
+	}
 	env := rt.env(true)
+	fields := map[string]views.FormField{}
 	for _, f := range rt.r.fields {
 		fm := f.meta()
 		if !fm.onDetail || !rt.canSee(ctx, f) {
 			continue
 		}
-		d.Fields = append(d.Fields, views.DetailField{
-			Label: fm.displayLabel(),
-			Cell:  f.cell(ctx, env, row),
-			Wide:  fm.kind == kindMarkdown || fm.kind == kindTextarea || fm.kind == kindJSON || fm.kind == kindKeyValue,
-		})
+		ff := views.FormField{
+			Name: fm.name, ID: "d-" + fm.name, Label: fm.displayLabel(), Kind: fm.kind, ReadOnly: true,
+			Wide: fm.fullWidth(), Narrow: fm.span == 1, Action: inline[fm.name],
+		}
+		ff.Display, ff.Empty = readDisplay(f.cell(ctx, env, row))
+		if ff.Empty && fm.hideEmpty {
+			continue
+		}
+		fields[fm.name] = ff
+	}
+	d.Sections, d.Aside = rt.sectioned(fields, false)
+	for _, field := range inlineOrder {
+		if _, shown := fields[field]; !shown {
+			d.Actions = append(d.Actions, inline[field])
+		}
 	}
 	if rt.writer != nil && !trashed {
 		if rt.p.require(ctx, rt.perm("update"), row) == nil {
@@ -64,18 +90,6 @@ func (rt *resRT[T, ID]) detail(ctx context.Context, rawID string, withTrashed bo
 		if rt.p.require(ctx, rt.perm("delete"), row) == nil {
 			d.DeleteURL = rt.rowPath(id) + "/delete"
 		}
-	}
-	for _, a := range rt.actions {
-		am := a.actionMeta()
-		if !offeredOn(am, trashed) || rt.p.require(ctx, am.perm(m.kind), row) != nil || !a.available(ctx, row) {
-			continue
-		}
-		if am.mode&modeRow == 0 {
-			continue
-		}
-		d.Actions = append(d.Actions, views.ActionButton{
-			Label: am.label, Key: am.key, Resource: m.slug, Row: rt.formatID(id), Destructive: am.destructive,
-		})
 	}
 	for _, pg := range m.pages {
 		if !trashed && (pg.meta.can == "" || rt.p.can(ctx, pg.meta.can)) {

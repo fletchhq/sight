@@ -1,0 +1,1 @@
+<button type="button" class="field-action" data-key={f.A.Key} data-res={f.A.Resource} data-row={f.A.Row} x-on:click="openAction">{f.A.Label}</button>

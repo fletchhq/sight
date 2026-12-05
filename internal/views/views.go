@@ -13,7 +13,8 @@ import (
 )
 
 // Cell is one displayed value. Kind picks the markup: text, pre, mono,
-// num, money, bool, badge, chips, date, json, kv, html, or null.
+// num, money, bool, badge, chips, date, json, kv, html, file, image,
+// upload (one stored file), uploads (several), or null.
 type Cell struct {
 	Kind  string
 	Text  string
@@ -23,7 +24,14 @@ type Cell struct {
 	True  bool
 	Items []string
 	Pairs []Pair
+	Files []CellFile
 	HTML  crest.Component
+}
+
+// CellFile is one stored file of an upload or uploads cell: its name, the
+// link that opens it, and a thumbnail for an image.
+type CellFile struct {
+	Name, Href, Thumb string
 }
 
 // Pair is one row of a key-value cell.
@@ -325,7 +333,8 @@ type Detail struct {
 	CSRF            string
 	Actions         []ActionButton
 	Pages           []Crumb
-	Fields          []DetailField
+	Sections        []FormSection
+	Aside           []FormSection
 }
 
 // ActionButton runs an action: a CSRF-protected POST to URL, or a Live
@@ -337,13 +346,6 @@ type ActionButton struct {
 	Row         string
 	Confirm     string
 	Destructive bool
-}
-
-// DetailField is one labeled value of a record.
-type DetailField struct {
-	Label string
-	Cell  Cell
-	Wide  bool
 }
 
 // FormBackend serves a FormPage.
@@ -368,7 +370,34 @@ type FormData struct {
 	SubmitLabel     string
 	Error           string
 	ReloadURL       string
-	Fields          []FormField
+	Sections        []FormSection
+	Aside           []FormSection
+}
+
+// Field returns the field called name, or nil.
+func (d *FormData) Field(name string) *FormField {
+	for _, group := range [][]FormSection{d.Sections, d.Aside} {
+		for i := range group {
+			for j := range group[i].Fields {
+				if group[i].Fields[j].Name == name {
+					return &group[i].Fields[j]
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// FormSection is a titled card of fields on a form or a detail page. An
+// aside section sits in the side column and shows read-only values as
+// label and value rows.
+type FormSection struct {
+	// ID is unique on the page.
+	ID          string
+	Title, Help string
+	Single      bool
+	Aside       bool
+	Fields      []FormField
 }
 
 // FormField is one input.
@@ -387,19 +416,34 @@ type FormField struct {
 	Step, InputMode    string
 	Prefix, Suffix     string
 	Dep                bool
-	Wide               bool
-	Combo              Combo
-	Upload             UploadBox
+	// Wide spans every column of the section; Narrow keeps a field that
+	// is wide by default to one column.
+	Wide, Narrow bool
+	// Empty marks a read-only value that has none: it shows a muted dash.
+	Empty  bool
+	Action ActionButton
+	Combo  Combo
+	Upload UploadBox
 }
 
-// UploadBox is the dropzone of a File or Image field.
+// UploadBox is the dropzone of a File, Image, Files, or Images field. A
+// single field holds FileName and Preview; a multiple one holds Items.
 type UploadBox struct {
 	Accept   string
 	Hint     string
 	Image    bool
+	Multiple bool
 	FileName string
 	Preview  string
-	Busy     bool
+	Items    []UploadItem
+	// Count is the multiple field's "<n> of <max>" text.
+	Count string
+	Full  bool
+}
+
+// UploadItem is one file of a multiple upload field.
+type UploadItem struct {
+	Key, Name, Preview string
 }
 
 // FormOption is one choice of a select or checkbox list.

@@ -459,6 +459,120 @@
       };
     });
 
+    // adminBelongs is a single-value BelongsTo picker: closed it shows the
+    // chosen record; open it is a search box over results the server renders.
+    Alpine.data("adminBelongs", function () {
+      var stop = null;
+      return {
+        shown: false,
+        active: -1,
+        pos: {},
+        float: float,
+        get openClass() {
+          return this.shown ? "is-open" : "";
+        },
+        get shownText() {
+          return this.shown ? "true" : "false";
+        },
+        send: function (kind, payload) {
+          var name = this.$root.getAttribute(kind);
+          if (!name) return;
+          payload.field = this.$root.getAttribute("data-field") || "";
+          this.$fletch.push(name, payload);
+        },
+        open: function () {
+          if (this.shown) return;
+          var self = this;
+          this.shown = true;
+          this.active = -1;
+          this.$nextTick(function () {
+            var input = self.$root.querySelector(".belongs-one-input");
+            if (input) {
+              input.value = "";
+              input.focus();
+            }
+            self.place();
+          });
+          if (!stop) {
+            var replace = function () {
+              self.place();
+            };
+            stop = whileOpen(function () {
+              return self.$root.querySelector(".belongs-pop") || self.$root;
+            }, replace, replace);
+          }
+          this.send("data-search", { q: "" });
+        },
+        place: function () {
+          var ctl = this.$root.querySelector(".belongs-one-control.is-search");
+          if (!ctl) return;
+          var r = ctl.getBoundingClientRect();
+          var s = place(ctl, r.width, 300, false, 4);
+          s.width = r.width + "px";
+          s["max-height"] = s["max-height"] || "300px";
+          this.pos = s;
+        },
+        close: function (e) {
+          if (!this.shown) return;
+          var byKey = !!(e && e.type === "keydown");
+          if (byKey) e.stopPropagation();
+          this.shown = false;
+          if (stop) stop();
+          stop = null;
+          var self = this;
+          if (byKey) {
+            this.$nextTick(function () {
+              var btn = self.$root.querySelector(".belongs-one-value");
+              if (btn) btn.focus();
+            });
+          }
+        },
+        leave: function (e) {
+          if (this.shown && focusLeft(this.$root, e)) this.close();
+        },
+        destroy: function () {
+          if (stop) stop();
+        },
+        search: function (e) {
+          this.active = -1;
+          this.send("data-search", { q: e.target.value });
+        },
+        options: function () {
+          return Array.prototype.slice.call(this.$root.querySelectorAll(".belongs-opt"));
+        },
+        mark: function () {
+          var self = this;
+          this.options().forEach(function (o, i) {
+            o.classList.toggle("is-active", i === self.active);
+            if (i === self.active) o.scrollIntoView({ block: "nearest" });
+          });
+        },
+        next: function () {
+          var n = this.options().length;
+          if (n) this.active = (this.active + 1) % n;
+          this.mark();
+        },
+        prev: function () {
+          var n = this.options().length;
+          if (n) this.active = (this.active - 1 + n) % n;
+          this.mark();
+        },
+        choose: function () {
+          var o = this.options()[this.active];
+          if (o) o.click();
+        },
+        pick: function (e) {
+          var id = e.currentTarget.getAttribute("data-id");
+          this.close();
+          this.send("data-pick", { id: id });
+        },
+        clear: function () {
+          this.close();
+          this.send("data-pick", { id: "" });
+        },
+      };
+    });
+
     // adminUpload asks the server where to send a file (upload.begin), sends
     // it there, and finishes with the token (upload.done). The server
     // names the key; the browser never does.

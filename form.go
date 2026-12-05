@@ -133,9 +133,9 @@ func (st *formState[T, ID]) mode(ctx context.Context, f FieldDef[T], vals Values
 		(fm.canEdit != "" && !rt.p.can(ctx, fm.canEdit)) ||
 		(fm.createOnly && !st.create) ||
 		(fm.kind == kindStatus && !fm.editable) ||
-		(rt.nockBacked && !f.hasAssign())
+		(rt.nockBacked && !f.hasAssign() && !fm.writeOnly)
 	if ro {
-		if st.create {
+		if st.create || fm.writeOnly {
 			return modeHidden
 		}
 		return modeReadOnly
@@ -322,6 +322,12 @@ func (st *formState[T, ID]) save(ctx context.Context, payload map[string][]strin
 			continue
 		}
 		empty := len(raw) == 0 || strings.TrimSpace(strings.Join(raw, "")) == ""
+		if fm.writeOnly && empty {
+			if fm.required {
+				errs.Add(fm.name, "is required")
+			}
+			continue
+		}
 		if st.create {
 			if empty && !null && !listKind(fm.kind) {
 				if fm.required {
@@ -334,7 +340,7 @@ func (st *formState[T, ID]) save(ctx context.Context, payload map[string][]strin
 			errs.Add(fm.name, err.Error())
 			continue
 		}
-		if !st.create {
+		if !st.create && !fm.writeOnly {
 			if ov, ok := f.rowValue(st.row); f.equal(v, null, ov, !ok) {
 				continue
 			}
@@ -492,6 +498,7 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 	}
 	env := rt.env(false)
 	vals := st.values(env)
+	fields := map[string]views.FormField{}
 	for _, f := range rt.r.fields {
 		fm := f.meta()
 		mode := st.mode(ctx, f, vals)
@@ -501,7 +508,7 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		ff := views.FormField{
 			Name: fm.name, ID: "f-" + fm.name, Label: fm.displayLabel(), Help: fm.help, Placeholder: fm.ph,
 			Kind: fm.kind, Required: fm.required, Error: st.errs[fm.name], Note: st.notes[fm.name],
-			Dep: rt.deps[fm.name], Rows: fm.rows,
+			Dep: rt.deps[fm.name], Rows: fm.rows, Wide: fm.fullWidth(), Narrow: fm.span == 1,
 		}
 		if mode == modeLocked {
 			ff.ReadOnly = true
@@ -513,7 +520,7 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 					}
 				}
 			}
-			d.Fields = append(d.Fields, ff)
+			fields[fm.name] = ff
 			continue
 		}
 		if mode == modeReadOnly {
@@ -522,7 +529,11 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 			if ff.Display.Kind == "html" {
 				ff.Display = views.Cell{Kind: "pre", Text: html.UnescapeString(first(f.formRaw(env, st.row)))}
 			}
-			d.Fields = append(d.Fields, ff)
+			ff.Display, ff.Empty = readDisplay(ff.Display)
+			if ff.Empty && fm.hideEmpty {
+				continue
+			}
+			fields[fm.name] = ff
 			continue
 		}
 		raw := st.draft[fm.name]
@@ -567,8 +578,9 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		case kindFile, kindImage:
 			ff.Upload = st.uploadBox(ctx, f, ff.Value)
 		}
-		d.Fields = append(d.Fields, ff)
+		fields[fm.name] = ff
 	}
+	d.Sections, d.Aside = rt.sectioned(fields, true)
 	return d
 }
 

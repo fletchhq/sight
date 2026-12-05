@@ -1,0 +1,18 @@
+<div class="belongs-one" x-data="adminBelongs" x-bind:class="openClass" data-search={b.C.Search} data-pick={b.C.Pick} data-field={b.C.Field} x-on:keydown.escape="close" x-on:click.outside="close" x-on:focusout="leave">
+  <div class="belongs-one-control is-value" x-on:click="open">
+    <button type="button" class="belongs-one-value" id={b.ID} aria-haspopup="listbox" aria-expanded="false" x-on:keydown.down.prevent="open" x-on:keydown.enter.prevent="open" x-on:keydown.space.prevent="open">{if b.C.Value != ""}<span class="belongs-one-title">{b.C.Text}</span>{else}<span class="belongs-one-placeholder">Choose…</span>{/if}</button>
+    {if b.C.Value != ""}<button type="button" class="belongs-one-clear" aria-label={"Clear " + b.C.Label} x-on:click.stop="clear"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button><span class="belongs-one-sep" aria-hidden="true"></span>{/if}
+    <span class="belongs-one-ind" aria-hidden="true"><svg class="icon"><use href="#i-chevron-down"></use></svg></span>
+  </div>
+  <div class="belongs-one-control is-search">
+    <input type="search" class="belongs-one-input" role="combobox" aria-autocomplete="list" aria-controls={b.ID + "-list"} aria-label={"Search " + b.C.Label} placeholder="Search…" value={b.C.Query} autocomplete="off" spellcheck="false" x-bind:aria-expanded="shownText" x-on:input.debounce.250ms="search" x-on:keydown.down.prevent="next" x-on:keydown.up.prevent="prev" x-on:keydown.enter.prevent="choose">
+    <span class="belongs-one-ind" aria-hidden="true"><svg class="icon"><use href="#i-search"></use></svg></span>
+  </div>
+  <div class="belongs-pop" id={b.ID + "-list"} x-show="shown" x-cloak x-effect="float">
+    {if len(b.C.Results) > 0}
+    <ul class="belongs-list" role="listbox" aria-label={b.C.Label}>{for _, it := range b.C.Results key it.ID}<li role="option" aria-selected={it.ID == b.C.Value}><button type="button" class="belongs-opt" tabindex="-1" data-id={it.ID} x-on:click="pick"><span class="belongs-opt-title">{it.Title}</span>{if it.Subtitle != ""}<span class="sub mono">{it.Subtitle}</span>{/if}{if it.ID == b.C.Value}<svg class="icon belongs-check" aria-hidden="true"><use href="#i-check"></use></svg>{/if}</button></li>{/for}</ul>
+    {else if b.C.Query != ""}<p class="belongs-empty">No matches.</p>
+    {else}<p class="belongs-empty">Type to search.</p>{/if}
+    {if b.C.Value != ""}<button type="button" class="belongs-pop-foot" x-on:click="clear"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>Clear selection</button>{/if}
+  </div>
+</div>

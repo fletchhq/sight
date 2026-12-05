@@ -91,19 +91,17 @@ var crestTplDetailPage6 = slot.Template{
 }
 
 var crestTplDetailPage7 = slot.Template{
-	Fingerprint: "f7cece563c6dbe37",
+	Fingerprint: "d9ef4b504d4b82fd",
 	Statics: []string{
-		"\n      <div data-fa=\"0:class\"",
-		"><dt><!--f1-->",
-		"<!--/f1--></dt><dd><!--f2-->",
-		"<!--/f2--></dd></div>\n      ",
+		"<aside class=\"form-aside\"><!--f0-->",
+		"<!--/f0--></aside>",
 	},
-	Kinds: []slot.SlotKind{slot.Attr, slot.Text, slot.Block},
-	Names: []string{"class", "", ""},
+	Kinds: []slot.SlotKind{slot.List},
+	Names: []string{""},
 }
 
 var crestTplDetailPage8 = slot.Template{
-	Fingerprint: "ebe549916479f2e5",
+	Fingerprint: "741683245682aa77",
 	Statics: []string{
 		"<section class=\"page\" x-data=\"adminIndex\" data-ev=\"rel\">\n  <a class=\"back\" data-fa=\"0:href\"",
 		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-arrow-left\"></use></svg><!--f1-->",
@@ -113,14 +111,16 @@ var crestTplDetailPage8 = slot.Template{
 		"<!--/f4-->\n      <!--f5-->",
 		"<!--/f5-->\n      <!--f6-->",
 		"<!--/f6-->\n      <!--f7-->",
-		"<!--/f7-->\n    </div>\n  </header>\n  <div class=\"card\">\n    <div class=\"card-head\"><h2 class=\"card-title\">Details</h2></div>\n    <dl class=\"fields\">\n      <!--f8-->",
-		"<!--/f8-->\n    </dl>\n  </div>\n  <!--f9-->",
-		"<!--/f9-->\n  <!--f10-->",
-		"<!--/f10-->\n  <!--f11-->",
-		"<!--/f11-->\n</section>\n",
+		"<!--/f7-->\n    </div>\n  </header>\n  <div data-fa=\"8:class\"",
+		">\n    <div class=\"form-main\"><!--f9-->",
+		"<!--/f9--></div>\n    <!--f10-->",
+		"<!--/f10-->\n  </div>\n  <!--f11-->",
+		"<!--/f11-->\n  <!--f12-->",
+		"<!--/f12-->\n  <!--f13-->",
+		"<!--/f13-->\n</section>\n",
 	},
-	Kinds: []slot.SlotKind{slot.Attr, slot.Text, slot.Text, slot.Block, slot.List, slot.List, slot.Block, slot.Block, slot.List, slot.Component, slot.Component, slot.Component},
-	Names: []string{"href", "", "", "", "", "", "", "", "", "", "", ""},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Text, slot.Text, slot.Block, slot.List, slot.List, slot.Block, slot.Block, slot.Attr, slot.List, slot.Block, slot.Component, slot.Component, slot.Component},
+	Names: []string{"href", "", "", "", "", "", "", "", "class", "", "", "", "", ""},
 }
 
 func (v *DetailPage) Render(ctx context.Context, crestW io.Writer) error {
@@ -174,22 +174,23 @@ func (v *DetailPage) Render(ctx context.Context, crestW io.Writer) error {
 		crestCW.Attr("href", v.Data.EditURL)
 		crestCW.Raw("><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-pencil\"></use></svg>Edit</a>")
 	}
-	crestCW.Raw("\n    </div>\n  </header>\n  <div class=\"card\">\n    <div class=\"card-head\"><h2 class=\"card-title\">Details</h2></div>\n    <dl class=\"fields\">\n      ")
-	for i, f := range v.Data.Fields {
-		_ = i
-		crestCW.Raw("\n      <div")
-		crestCW.Attr("class", crest.ClassList("field-row", crest.ClassIf(f.Wide, "wide")))
-		crestCW.Raw("><dt>")
-		crestCW.Text(f.Label)
-		crestCW.Raw("</dt><dd>")
-		if f.Cell.Kind == "html" {
-			crestCW.Component(ctx, &Prose{Html: f.Cell.HTML})
-		} else {
-			crestCW.Component(ctx, &CellView{C: f.Cell})
-		}
-		crestCW.Raw("</dd></div>\n      ")
+	crestCW.Raw("\n    </div>\n  </header>\n  <div")
+	crestCW.Attr("class", crest.ClassList("form-layout detail-layout", crest.ClassIf(len(v.Data.Aside) > 0, "has-aside")))
+	crestCW.Raw(">\n    <div class=\"form-main\">")
+	for _, s := range v.Data.Sections {
+		_ = s
+		crestCW.Component(ctx, &SectionCard{S: s})
 	}
-	crestCW.Raw("\n    </dl>\n  </div>\n  ")
+	crestCW.Raw("</div>\n    ")
+	if len(v.Data.Aside) > 0 {
+		crestCW.Raw("<aside class=\"form-aside\">")
+		for _, s := range v.Data.Aside {
+			_ = s
+			crestCW.Component(ctx, &SectionCard{S: s})
+		}
+		crestCW.Raw("</aside>")
+	}
+	crestCW.Raw("\n  </div>\n  ")
 	crestCW.Component(ctx, &RelationManager{R: v.R})
 	crestCW.Raw("\n  ")
 	crestCW.Component(ctx, &ActionDialog{M: v.Modal})
@@ -281,79 +282,64 @@ func (v *DetailPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 		}
 	}
 	if crestTrack.Dirty("Data") {
+		crestD0[8] = crest.AttrValue(crest.ClassList("form-layout detail-layout", crest.ClassIf(len(v.Data.Aside) > 0, "has-aside")))
+	}
+	if crestTrack.Dirty("Data") {
 		{
-			crestL1 := &slot.Keyed{Template: crestTplDetailPage7}
-			for i, f := range v.Data.Fields {
-				crestK1 := crest.Stringify(i)
-				crestP1 := crestP0 + "8.k" + crestK1 + "."
+			crestL1 := &slot.Keyed{Template: crestTplDetailPage5}
+			for _, s := range v.Data.Sections {
+				crestK1 := crest.Stringify(s.ID)
+				crestP1 := crestP0 + "9.k" + crestK1 + "."
 				_ = crestP1
 				crestD1 := map[int]any{}
-				crestD1[0] = crest.AttrValue(crest.ClassList("field-row", crest.ClassIf(f.Wide, "wide")))
-				crestD1[1] = crest.Stringify(f.Label)
-				crestD1[2] = nil
-				if f.Cell.Kind == "html" {
-					crestD2 := map[int]any{}
-					crestP2 := crestP1 + "2."
-					_ = crestP2
-					{
-						crestC := slot.RenderComponent(crestTrack, crestP2+"0.", &Prose{Html: f.Cell.HTML})
-						if crestC != nil {
-							for k, v := range crestC.Handlers {
-								crestH[k] = v
-							}
-							crestC.Handlers = nil
+				{
+					crestC := slot.RenderComponent(crestTrack, crestP1+"0.", &SectionCard{S: s})
+					if crestC != nil {
+						for k, v := range crestC.Handlers {
+							crestH[k] = v
 						}
-						crestD2[0] = crestC
+						crestC.Handlers = nil
 					}
-					crestD1[2] = &slot.Rendered{Template: crestTplDetailPage5, Dynamic: crestD2}
-				} else {
-					crestD2 := map[int]any{}
-					crestP2 := crestP1 + "2."
-					_ = crestP2
-					{
-						crestC := slot.RenderComponent(crestTrack, crestP2+"0.", &CellView{C: f.Cell})
-						if crestC != nil {
-							for k, v := range crestC.Handlers {
-								crestH[k] = v
-							}
-							crestC.Handlers = nil
-						}
-						crestD2[0] = crestC
-					}
-					crestD1[2] = &slot.Rendered{Template: crestTplDetailPage6, Dynamic: crestD2}
+					crestD1[0] = crestC
 				}
 				crestL1.Items = append(crestL1.Items, slot.Item{Key: crestK1, Dynamic: crestD1})
 			}
-			crestD0[8] = crestL1
+			crestD0[9] = crestL1
+		}
+	}
+	if crestTrack.Dirty("Data") {
+		crestD0[10] = nil
+		if len(v.Data.Aside) > 0 {
+			crestD1 := map[int]any{}
+			crestP1 := crestP0 + "10."
+			_ = crestP1
+			{
+				crestL2 := &slot.Keyed{Template: crestTplDetailPage6}
+				for _, s := range v.Data.Aside {
+					crestK2 := crest.Stringify(s.ID)
+					crestP2 := crestP1 + "0.k" + crestK2 + "."
+					_ = crestP2
+					crestD2 := map[int]any{}
+					{
+						crestC := slot.RenderComponent(crestTrack, crestP2+"0.", &SectionCard{S: s})
+						if crestC != nil {
+							for k, v := range crestC.Handlers {
+								crestH[k] = v
+							}
+							crestC.Handlers = nil
+						}
+						crestD2[0] = crestC
+					}
+					crestL2.Items = append(crestL2.Items, slot.Item{Key: crestK2, Dynamic: crestD2})
+				}
+				crestD1[0] = crestL2
+			}
+			crestD0[10] = &slot.Rendered{Template: crestTplDetailPage7, Dynamic: crestD1}
 		}
 	}
 	if crestTrack.Dirty("R") {
 		{
-			crestC := slot.RenderComponent(crestTrack, crestP0+"9.", &RelationManager{R: v.R})
-			if crestC != nil {
-				for k, v := range crestC.Handlers {
-					crestH[k] = v
-				}
-				crestC.Handlers = nil
-			}
-			crestD0[9] = crestC
-		}
-	}
-	if crestTrack.Dirty("Modal") {
-		{
-			crestC := slot.RenderComponent(crestTrack, crestP0+"10.", &ActionDialog{M: v.Modal})
-			if crestC != nil {
-				for k, v := range crestC.Handlers {
-					crestH[k] = v
-				}
-				crestC.Handlers = nil
-			}
-			crestD0[10] = crestC
-		}
-	}
-	if crestTrack.Dirty("Runs") {
-		{
-			crestC := slot.RenderComponent(crestTrack, crestP0+"11.", &RunTray{Runs: v.Runs})
+			crestC := slot.RenderComponent(crestTrack, crestP0+"11.", &RelationManager{R: v.R})
 			if crestC != nil {
 				for k, v := range crestC.Handlers {
 					crestH[k] = v
@@ -361,6 +347,30 @@ func (v *DetailPage) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestC.Handlers = nil
 			}
 			crestD0[11] = crestC
+		}
+	}
+	if crestTrack.Dirty("Modal") {
+		{
+			crestC := slot.RenderComponent(crestTrack, crestP0+"12.", &ActionDialog{M: v.Modal})
+			if crestC != nil {
+				for k, v := range crestC.Handlers {
+					crestH[k] = v
+				}
+				crestC.Handlers = nil
+			}
+			crestD0[12] = crestC
+		}
+	}
+	if crestTrack.Dirty("Runs") {
+		{
+			crestC := slot.RenderComponent(crestTrack, crestP0+"13.", &RunTray{Runs: v.Runs})
+			if crestC != nil {
+				for k, v := range crestC.Handlers {
+					crestH[k] = v
+				}
+				crestC.Handlers = nil
+			}
+			crestD0[13] = crestC
 		}
 	}
 	return slot.Rendered{Template: crestTplDetailPage8, Dynamic: crestD0, Signals: nil, Handlers: crestH}

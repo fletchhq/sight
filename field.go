@@ -150,7 +150,27 @@ type fieldMeta struct {
 	valueType              string
 	target                 func(p *Panel) (resourceRT, error)
 	upload                 *Upload
+	multiple               bool
+	span                   int
+	hideEmpty              bool
+	writeOnly              bool
+	noGetter               bool
+	action                 FieldAction
 	errs                   []error
+}
+
+// fullWidth reports whether the field spans every column of its section:
+// Span(2) does, Span(1) does not, and by default the multi-line and
+// multi-file kinds do.
+func (m *fieldMeta) fullWidth() bool {
+	if m.span > 0 {
+		return m.span >= 2
+	}
+	switch m.kind {
+	case kindTextarea, kindMarkdown, kindJSON, kindKeyValue:
+		return true
+	}
+	return m.multiple
 }
 
 func (m *fieldMeta) displayLabel() string {
@@ -202,9 +222,7 @@ func newField[T, V any](kind, name string, get Getter[T, V], c codec[V]) *Field[
 	if !validName(name) {
 		f.errs = append(f.errs, fmt.Errorf("field name %q must be lower snake case", name))
 	}
-	if get == nil && kind != kindBadge {
-		f.errs = append(f.errs, fmt.Errorf("field %q has no getter", name))
-	}
+	f.noGetter = get == nil && kind != kindBadge
 	return f
 }
 
@@ -400,6 +418,53 @@ func (f *Field[T, V]) Step(s string) *Field[T, V] { f.step = s; return f }
 
 // Suffix is shown after a Number value, such as a unit.
 func (f *Field[T, V]) Suffix(s string) *Field[T, V] { f.suffix = s; return f }
+
+// Span sets how many columns of a two-column section the field takes on
+// forms and the detail page: 1 or 2. By default Textarea, Markdown, JSON,
+// KeyValue, Files, and Images take both and the rest take one.
+func (f *Field[T, V]) Span(n int) *Field[T, V] {
+	if n < 1 || n > 2 {
+		f.errs = append(f.errs, fmt.Errorf("field %q: Span %d must be 1 or 2", f.name, n))
+		return f
+	}
+	f.span = n
+	return f
+}
+
+// HideWhenEmpty leaves the field out of the detail page, and off forms
+// where it is read-only, while it has no value, instead of showing a dash.
+func (f *Field[T, V]) HideWhenEmpty() *Field[T, V] { f.hideEmpty = true; return f }
+
+// WriteOnly makes the field an input of the create and edit forms that is
+// never read back: it needs no getter, starts empty, and is left off the
+// index and detail page. A submitted value reaches the repository in
+// Changes (see Change and BeforeWrite); an empty one is left out. With Col,
+// it is also written to the column.
+func (f *Field[T, V]) WriteOnly() *Field[T, V] {
+	f.writeOnly = true
+	f.onIndex, f.onDetail, f.onForms = false, false, true
+	f.sortable, f.searchable = false, false
+	return f
+}
+
+// FieldAction is a row action a field can carry beside its value. Every
+// Action builder is one.
+type FieldAction interface {
+	actionMeta() *actionMeta
+}
+
+// Action shows the row action a beside the field's value on the detail
+// page, instead of in the page's action bar. a must be an Action of the
+// field's resource; it is added to the resource's actions if Actions does
+// not list it. A field carries one action.
+func (f *Field[T, V]) Action(a FieldAction) *Field[T, V] {
+	if a == nil {
+		f.errs = append(f.errs, fmt.Errorf("field %q: nil Action", f.name))
+		return f
+	}
+	f.action = a
+	return f
+}
 
 func (f *Field[T, V]) meta() *fieldMeta { return &f.fieldMeta }
 

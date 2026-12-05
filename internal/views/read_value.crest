@@ -1,0 +1,1 @@
+{if r.F.Display.Kind == "html"}<Prose html={r.F.Display.HTML} />{else}<CellView c={r.F.Display} />{/if}

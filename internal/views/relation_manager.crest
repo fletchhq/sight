@@ -34,7 +34,7 @@
         </header>
         <div class="modal-body">
           {if r.R.Form.Data.Error != ""}<div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"></use></svg><p>{r.R.Form.Data.Error}</p></div>{/if}
-          <div class="form-grid modal-grid">{for _, f := range r.R.Form.Data.Fields key f.Name}<FieldInput f={f} />{/for}</div>
+          <div class="form-grid modal-grid">{for _, s := range r.R.Form.Data.Sections key s.ID}{for _, f := range s.Fields key f.Name}<FieldInput f={f} />{/for}{/for}{for _, s := range r.R.Form.Data.Aside key s.ID}{for _, f := range s.Fields key f.Name}<FieldInput f={f} />{/for}{/for}</div>
         </div>
         <footer class="modal-foot">
           <p class="modal-note">This change is recorded in the audit log.</p>

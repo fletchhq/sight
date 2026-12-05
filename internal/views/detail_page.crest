@@ -22,13 +22,9 @@
       {if v.Data.EditURL != ""}<a class="btn btn-primary" href={v.Data.EditURL}><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit</a>{/if}
     </div>
   </header>
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Details</h2></div>
-    <dl class="fields">
-      {for i, f := range v.Data.Fields key i}
-      <div class="field-row" class:wide={f.Wide}><dt>{f.Label}</dt><dd>{if f.Cell.Kind == "html"}<Prose html={f.Cell.HTML} />{else}<CellView c={f.Cell} />{/if}</dd></div>
-      {/for}
-    </dl>
+  <div class="form-layout detail-layout" class:has-aside={len(v.Data.Aside) > 0}>
+    <div class="form-main">{for _, s := range v.Data.Sections key s.ID}<SectionCard s={s} />{/for}</div>
+    {if len(v.Data.Aside) > 0}<aside class="form-aside">{for _, s := range v.Data.Aside key s.ID}<SectionCard s={s} />{/for}</aside>{/if}
   </div>
   <RelationManager r={v.R} />
   <ActionDialog m={v.Modal} />

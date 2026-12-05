@@ -1,0 +1,1 @@
+<dl class="aside-row" class:has-action={a.F.Action.Key != ""}><dt id={a.F.ID + "-label"}>{a.F.Label}</dt><dd class:is-empty={a.F.Empty}><ReadValue f={a.F} /></dd>{if a.F.Action.Key != ""}<dd class="aside-act"><FieldActionButton a={a.F.Action} /></dd>{/if}</dl>

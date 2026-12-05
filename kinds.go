@@ -460,6 +460,10 @@ func (f *Field[T, V]) cell(ctx context.Context, env *renderEnv, row *T) cellData
 		c.Kind, c.Text, c.Tone = "badge", text, string(tone)
 		return c
 	}
+	if f.get == nil {
+		c.Kind, c.Text = "null", "—"
+		return c
+	}
 	v, ok := f.get(row)
 	if !ok {
 		c.Kind, c.Text = "null", "—"
@@ -486,7 +490,7 @@ func (f *Field[T, V]) cell(ctx context.Context, env *renderEnv, row *T) cellData
 		case kindSelect:
 			c.Kind, c.Text = "text", f.c.show(env, v)
 		case kindMarkdown:
-			if !env.detail {
+			if !env.detail || strings.TrimSpace(x) == "" {
 				c.Kind, c.Text = "text", truncate(x, 80)
 				break
 			}

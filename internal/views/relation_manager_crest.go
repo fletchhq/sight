@@ -121,20 +121,51 @@ var crestTplRelationManager9 = slot.Template{
 }
 
 var crestTplRelationManager10 = slot.Template{
-	Fingerprint: "4af555b51f782292",
+	Fingerprint: "37c5b3b5e2ba3623",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.List},
+	Names: []string{""},
+}
+
+var crestTplRelationManager11 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplRelationManager12 = slot.Template{
+	Fingerprint: "37c5b3b5e2ba3623",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.List},
+	Names: []string{""},
+}
+
+var crestTplRelationManager13 = slot.Template{
+	Fingerprint: "60cc5d5b656a5b90",
 	Statics: []string{
 		"\n  <div class=\"modal-backdrop\" x-data=\"adminForm\" x-on:keydown.escape.window=\"close\" x-on:submit.prevent=\"save\" x-on:change=\"changed\" x-on:input=\"typed\">\n    <div class=\"modal modal-wide\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"rel-form-title\">\n      <form class=\"modal-form\" novalidate>\n        <header class=\"modal-head\">\n          <div class=\"modal-heading\"><h2 class=\"modal-title\" id=\"rel-form-title\"><!--f0-->",
 		"<!--/f0--></h2><!--f1-->",
 		"<!--/f1--></div>\n          <button class=\"icon-btn\" type=\"button\" aria-label=\"Close\" x-on:click=\"close\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button>\n        </header>\n        <div class=\"modal-body\">\n          <!--f2-->",
 		"<!--/f2-->\n          <div class=\"form-grid modal-grid\"><!--f3-->",
-		"<!--/f3--></div>\n        </div>\n        <footer class=\"modal-foot\">\n          <p class=\"modal-note\">This change is recorded in the audit log.</p>\n          <button class=\"btn\" type=\"button\" x-on:click=\"close\">Cancel</button>\n          <button class=\"btn btn-primary\" type=\"submit\" x-bind:disabled=\"saving\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg><!--f4-->",
-		"<!--/f4--></button>\n        </footer>\n      </form>\n    </div>\n  </div>\n  ",
+		"<!--/f3--><!--f4-->",
+		"<!--/f4--></div>\n        </div>\n        <footer class=\"modal-foot\">\n          <p class=\"modal-note\">This change is recorded in the audit log.</p>\n          <button class=\"btn\" type=\"button\" x-on:click=\"close\">Cancel</button>\n          <button class=\"btn btn-primary\" type=\"submit\" x-bind:disabled=\"saving\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg><!--f5-->",
+		"<!--/f5--></button>\n        </footer>\n      </form>\n    </div>\n  </div>\n  ",
 	},
-	Kinds: []slot.SlotKind{slot.Text, slot.Block, slot.Block, slot.List, slot.Text},
-	Names: []string{"", "", "", "", ""},
+	Kinds: []slot.SlotKind{slot.Text, slot.Block, slot.Block, slot.List, slot.List, slot.Text},
+	Names: []string{"", "", "", "", "", ""},
 }
 
-var crestTplRelationManager11 = slot.Template{
+var crestTplRelationManager14 = slot.Template{
 	Fingerprint: "3a25d3248ac21f1d",
 	Statics: []string{
 		"\n  <div class=\"modal-backdrop\" x-on:keydown.escape.window=\"closeRel\">\n    <div class=\"modal\" role=\"alertdialog\" aria-modal=\"true\" aria-labelledby=\"rel-delete-title\" aria-describedby=\"rel-delete-body\">\n      <div class=\"modal-form\">\n        <header class=\"modal-head\">\n          <div class=\"modal-heading\"><h2 class=\"modal-title\" id=\"rel-delete-title\">Delete this <!--f0-->",
@@ -145,8 +176,8 @@ var crestTplRelationManager11 = slot.Template{
 	Names: []string{"", ""},
 }
 
-var crestTplRelationManager12 = slot.Template{
-	Fingerprint: "58d90753a6a70c54",
+var crestTplRelationManager15 = slot.Template{
+	Fingerprint: "1c1150e39d241274",
 	Statics: []string{
 		"\n<div class=\"card rel-card\" x-data=\"adminIndex\" data-ev=\"rel\">\n  <div class=\"rel-head\">\n    <div class=\"rel-tabs\" role=\"tablist\" aria-label=\"Related records\">\n      <!--f0-->",
 		"<!--/f0-->\n    </div>\n    <div class=\"rel-end\">\n      <!--f1-->",
@@ -161,8 +192,8 @@ var crestTplRelationManager12 = slot.Template{
 	Names: []string{"", "", "", "", "", "", ""},
 }
 
-var crestTplRelationManager13 = slot.Template{
-	Fingerprint: "f493c609474242f0",
+var crestTplRelationManager16 = slot.Template{
+	Fingerprint: "3e42e7ac68e40ca2",
 	Statics: []string{
 		"<!--f0-->",
 		"<!--/f0-->\n",
@@ -240,9 +271,19 @@ func (r RelationManager) Render(ctx context.Context, crestW io.Writer) error {
 				crestCW.Raw("</p></div>")
 			}
 			crestCW.Raw("\n          <div class=\"form-grid modal-grid\">")
-			for _, f := range r.R.Form.Data.Fields {
-				_ = f
-				crestCW.Component(ctx, &FieldInput{F: f})
+			for _, s := range r.R.Form.Data.Sections {
+				_ = s
+				for _, f := range s.Fields {
+					_ = f
+					crestCW.Component(ctx, &FieldInput{F: f})
+				}
+			}
+			for _, s := range r.R.Form.Data.Aside {
+				_ = s
+				for _, f := range s.Fields {
+					_ = f
+					crestCW.Component(ctx, &FieldInput{F: f})
+				}
 			}
 			crestCW.Raw("</div>\n        </div>\n        <footer class=\"modal-foot\">\n          <p class=\"modal-note\">This change is recorded in the audit log.</p>\n          <button class=\"btn\" type=\"button\" x-on:click=\"close\">Cancel</button>\n          <button class=\"btn btn-primary\" type=\"submit\" x-bind:disabled=\"saving\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-check\"></use></svg>")
 			crestCW.Text(r.R.Form.Data.SubmitLabel)
@@ -381,28 +422,71 @@ func (r RelationManager) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 					crestD2[2] = &slot.Rendered{Template: crestTplRelationManager8, Dynamic: crestD3}
 				}
 				{
-					crestL3 := &slot.Keyed{Template: crestTplRelationManager9}
-					for _, f := range r.R.Form.Data.Fields {
-						crestK3 := crest.Stringify(f.Name)
+					crestL3 := &slot.Keyed{Template: crestTplRelationManager10}
+					for _, s := range r.R.Form.Data.Sections {
+						crestK3 := crest.Stringify(s.ID)
 						crestP3 := crestP2 + "3.k" + crestK3 + "."
 						_ = crestP3
 						crestD3 := map[int]any{}
 						{
-							crestC := slot.RenderComponent(crestTrack, crestP3+"0.", &FieldInput{F: f})
-							if crestC != nil {
-								for k, v := range crestC.Handlers {
-									crestH[k] = v
+							crestL4 := &slot.Keyed{Template: crestTplRelationManager9}
+							for _, f := range s.Fields {
+								crestK4 := crest.Stringify(f.Name)
+								crestP4 := crestP3 + "0.k" + crestK4 + "."
+								_ = crestP4
+								crestD4 := map[int]any{}
+								{
+									crestC := slot.RenderComponent(crestTrack, crestP4+"0.", &FieldInput{F: f})
+									if crestC != nil {
+										for k, v := range crestC.Handlers {
+											crestH[k] = v
+										}
+										crestC.Handlers = nil
+									}
+									crestD4[0] = crestC
 								}
-								crestC.Handlers = nil
+								crestL4.Items = append(crestL4.Items, slot.Item{Key: crestK4, Dynamic: crestD4})
 							}
-							crestD3[0] = crestC
+							crestD3[0] = crestL4
 						}
 						crestL3.Items = append(crestL3.Items, slot.Item{Key: crestK3, Dynamic: crestD3})
 					}
 					crestD2[3] = crestL3
 				}
-				crestD2[4] = crest.Stringify(r.R.Form.Data.SubmitLabel)
-				crestD1[5] = &slot.Rendered{Template: crestTplRelationManager10, Dynamic: crestD2}
+				{
+					crestL3 := &slot.Keyed{Template: crestTplRelationManager12}
+					for _, s := range r.R.Form.Data.Aside {
+						crestK3 := crest.Stringify(s.ID)
+						crestP3 := crestP2 + "4.k" + crestK3 + "."
+						_ = crestP3
+						crestD3 := map[int]any{}
+						{
+							crestL4 := &slot.Keyed{Template: crestTplRelationManager11}
+							for _, f := range s.Fields {
+								crestK4 := crest.Stringify(f.Name)
+								crestP4 := crestP3 + "0.k" + crestK4 + "."
+								_ = crestP4
+								crestD4 := map[int]any{}
+								{
+									crestC := slot.RenderComponent(crestTrack, crestP4+"0.", &FieldInput{F: f})
+									if crestC != nil {
+										for k, v := range crestC.Handlers {
+											crestH[k] = v
+										}
+										crestC.Handlers = nil
+									}
+									crestD4[0] = crestC
+								}
+								crestL4.Items = append(crestL4.Items, slot.Item{Key: crestK4, Dynamic: crestD4})
+							}
+							crestD3[0] = crestL4
+						}
+						crestL3.Items = append(crestL3.Items, slot.Item{Key: crestK3, Dynamic: crestD3})
+					}
+					crestD2[4] = crestL3
+				}
+				crestD2[5] = crest.Stringify(r.R.Form.Data.SubmitLabel)
+				crestD1[5] = &slot.Rendered{Template: crestTplRelationManager13, Dynamic: crestD2}
 			}
 			crestD1[6] = nil
 			if r.R.Delete.ID != "" {
@@ -411,10 +495,10 @@ func (r RelationManager) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				_ = crestP2
 				crestD2[0] = crest.Stringify(r.R.Delete.Singular)
 				crestD2[1] = crest.Stringify(r.R.Delete.Title)
-				crestD1[6] = &slot.Rendered{Template: crestTplRelationManager11, Dynamic: crestD2}
+				crestD1[6] = &slot.Rendered{Template: crestTplRelationManager14, Dynamic: crestD2}
 			}
-			crestD0[0] = &slot.Rendered{Template: crestTplRelationManager12, Dynamic: crestD1}
+			crestD0[0] = &slot.Rendered{Template: crestTplRelationManager15, Dynamic: crestD1}
 		}
 	}
-	return slot.Rendered{Template: crestTplRelationManager13, Dynamic: crestD0, Signals: nil, Handlers: crestH}
+	return slot.Rendered{Template: crestTplRelationManager16, Dynamic: crestD0, Signals: nil, Handlers: crestH}
 }

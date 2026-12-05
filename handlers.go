@@ -914,9 +914,9 @@ func (p *Panel) formEvent(ctx context.Context, c *live.Ctx, h formHandle, name s
 		var fe *FieldErrors
 		if errors.As(err, &fe) {
 			d := show()
-			for i := range d.Fields {
-				if msg := fe.Get(d.Fields[i].Name); msg != "" {
-					d.Fields[i].Error = msg
+			for name, msg := range fe.Fields() {
+				if ff := d.Field(name); ff != nil {
+					ff.Error = msg
 				}
 			}
 			return d, "", nil

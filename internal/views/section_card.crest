@@ -1,0 +1,8 @@
+<section class="section-card" class:aside-card={s.S.Aside} aria-labelledby={"sec-" + s.S.ID}>
+  <header class="section-head"><h2 id={"sec-" + s.S.ID}>{s.S.Title}</h2>{if s.S.Help != ""}<p class="section-help">{s.S.Help}</p>{/if}</header>
+  {if s.S.Aside}
+  <div class="aside-body">{for _, f := range s.S.Fields key f.Name}{if f.ReadOnly}<AsideRow f={f} />{else}<FieldInput f={f} />{/if}{/for}</div>
+  {else}
+  <div class="form-grid" class:is-single={s.S.Single}>{for _, f := range s.S.Fields key f.Name}<FieldInput f={f} />{/for}</div>
+  {/if}
+</section>

@@ -14,13 +14,41 @@ type Prose struct {
 	Html crest.Component //nolint:staticcheck // ST1003: see above
 }
 
-// FieldInput renders one form input.
+// FieldInput renders one form input, or a read-only value.
 type FieldInput struct {
 	F FormField
 }
 
+// ReadValue renders a read-only field's value.
+type ReadValue struct {
+	F FormField
+}
+
+// FieldActionButton renders the action a field carries beside its value.
+type FieldActionButton struct {
+	A ActionButton
+}
+
+// AsideRow renders a read-only field of an aside section as a label and
+// value row.
+type AsideRow struct {
+	F FormField
+}
+
+// SectionCard renders a section of a form or a detail page.
+type SectionCard struct {
+	S FormSection
+}
+
 // ComboBox renders a searchable picker.
 type ComboBox struct {
+	C  Combo
+	ID string
+}
+
+// BelongsOne renders a single-value BelongsTo picker: the chosen record
+// with Clear, which opens into a search box over a list of matches.
+type BelongsOne struct {
 	C  Combo
 	ID string
 }

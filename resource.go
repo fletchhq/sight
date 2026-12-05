@@ -101,6 +101,7 @@ type Resource[T any, ID comparable] struct {
 	title     func(*T) string
 	subtitle  func(*T) string
 	fields    []FieldDef[T]
+	sections  []*SectionDef[T]
 	actions   []ActionDef[T, ID]
 	filters   []Filter
 	lenses    []LensDef
@@ -196,7 +197,10 @@ func (r *Resource[T, ID]) register(p *Panel) (resourceRT, error) {
 		errs = append(errs, errors.New("RequireTxAudit needs a panel WithTxAudit"))
 	}
 	rt := &resRT[T, ID]{r: r, m: m, p: p, byName: map[string]FieldDef[T]{}, deps: map[string]bool{},
-		actions: slices.Clone(r.actions), filters: slices.Clone(r.filters)}
+		actions: slices.Clone(r.actions), filters: slices.Clone(r.filters), fieldActions: map[string]string{}}
+	var layoutErrs []error
+	rt.layout, layoutErrs = r.layout()
+	errs = append(errs, layoutErrs...)
 	rt.writer, _ = r.repo.(Writer[T, ID])
 	_, rt.nockBacked = r.repo.(nockRepo)
 	if m.softDeletes {
@@ -224,6 +228,14 @@ func (r *Resource[T, ID]) register(p *Panel) (resourceRT, error) {
 		rt.byName[fm.name] = f
 		if fm.sensitive && fm.auditValues {
 			errs = append(errs, fmt.Errorf("field %q is both Sensitive and AuditValues", fm.name))
+		}
+		if fm.noGetter && !fm.writeOnly {
+			errs = append(errs, fmt.Errorf("field %q has no getter", fm.name))
+		}
+		if fm.action != nil {
+			if err := rt.addFieldAction(fm); err != nil {
+				errs = append(errs, err)
+			}
 		}
 		for _, o := range fm.opts {
 			if !o.tone.valid() {
@@ -382,6 +394,33 @@ type resRT[T any, ID comparable] struct {
 	formatID   func(ID) string
 	byName     map[string]FieldDef[T]
 	deps       map[string]bool
+	layout     []layoutSection
+	// fieldActions maps the key of an action a field carries to the field.
+	fieldActions map[string]string
+}
+
+// addFieldAction adds the action field fm carries to the resource's
+// actions, unless Actions already lists it.
+func (rt *resRT[T, ID]) addFieldAction(fm *fieldMeta) error {
+	def, ok := fm.action.(ActionDef[T, ID])
+	if !ok {
+		return fmt.Errorf("field %q: Action is an action of another resource", fm.name)
+	}
+	am := def.actionMeta()
+	if am.mode&modeRow == 0 {
+		return fmt.Errorf("field %q: Action %q is not a row action", fm.name, am.key)
+	}
+	if other, dup := rt.fieldActions[am.key]; dup {
+		return fmt.Errorf("fields %q and %q carry the same action %q", other, fm.name, am.key)
+	}
+	rt.fieldActions[am.key] = fm.name
+	for _, a := range rt.actions {
+		if a == def {
+			return nil
+		}
+	}
+	rt.actions = append(rt.actions, def)
+	return nil
 }
 
 func (rt *resRT[T, ID]) info() *resourceMeta { return &rt.m }
