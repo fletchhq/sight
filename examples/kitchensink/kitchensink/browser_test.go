@@ -219,6 +219,22 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.waitFor("closed by the backdrop", backdrop, "false")
 		p.noProblems()
 	})
+
+	t.Run("phone-no-overflow", func(t *testing.T) {
+		p.t = t
+		p.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true})
+		t.Cleanup(func() {
+			p.call("Emulation.setDeviceMetricsOverride", map[string]any{"width": 1280, "height": 800, "deviceScaleFactor": 1, "mobile": false})
+		})
+		for _, path := range []string{"/admin/kitchen_sink", "/admin/kitchen_sink/1", "/admin/kitchen_sink/1/edit"} {
+			open(path)
+			got := p.eval(`(() => { const d = document.documentElement; if (d.scrollWidth <= d.clientWidth) return "ok"; return d.scrollWidth + " > " + d.clientWidth + ": " + [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > d.clientWidth + 0.5 && !e.closest("[x-cloak], .table-scroll")).slice(0, 5).map(e => e.tagName + "." + [...e.classList].join(".") + "@" + Math.round(e.getBoundingClientRect().right)).join(" ") })()`)
+			if got != "ok" {
+				t.Errorf("%s overflows a 390px viewport: %s", path, got)
+			}
+		}
+		p.noProblems()
+	})
 }
 
 func jsq(s string) string {

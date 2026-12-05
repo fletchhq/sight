@@ -384,8 +384,8 @@ select { appearance: none; padding-right: 34px; }
 .lens:hover { color: var(--admin-ink); }
 .lens.active { color: var(--admin-ink); border-bottom-color: var(--admin-accent); }
 .lens:focus-visible { outline: 2px solid var(--admin-focus); outline-offset: -2px; border-radius: 4px; }
-.filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
-.filter-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 260px; min-width: 0; max-width: 100%; }
+.filter-end { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; margin-left: auto; }
 .filter-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border: 1px solid var(--admin-control-border); border-radius: var(--admin-radius-sm); background: var(--admin-raised); font-size: 13px; max-width: 100%; }
 .fc-label { color: var(--admin-muted); }
 .fc-value { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }

@@ -82,6 +82,22 @@
     };
   }
 
+  // x-show unhides on an animation frame after $nextTick, and a hidden
+  // element neither measures nor takes focus. whenShown waits a few frames
+  // for get() to have a box, then calls fn with it.
+  function whenShown(get, fn) {
+    var tries = 0;
+    var step = function () {
+      var el = get();
+      if (el && !el.getClientRects().length && tries++ < 5) {
+        requestAnimationFrame(step);
+        return;
+      }
+      fn(el);
+    };
+    return step;
+  }
+
   // float is the x-effect of a popover: it writes pos through the CSSOM,
   // which a strict style-src allows, and runs again on an element Live
   // re-inserts.
@@ -314,13 +330,14 @@
         place: function () {
           var self = this;
           this.pos = { top: "0px", bottom: "auto", left: "0px", right: "auto", "max-height": "" };
-          this.$nextTick(function () {
-            var panel = self.panel();
+          this.$nextTick(whenShown(function () {
+            return self.panel();
+          }, function (panel) {
             var btn = self.trigger();
             if (!self.open || !panel || !btn) return;
             var h = Math.min(panel.scrollHeight + panel.offsetHeight - panel.clientHeight, window.innerHeight * 0.7);
             self.pos = place(btn, panel.offsetWidth, h, panel.classList.contains("menu-end"), 6);
-          });
+          }));
         },
         close: function () {
           this.open = false;
@@ -932,10 +949,11 @@
         show: function () {
           var self = this;
           this.open = true;
-          this.$nextTick(function () {
-            var first = self.$root.querySelector(".dialog-body input:not([type=hidden]), .dialog-body select, .dialog-body textarea") || self.$root.querySelector(".dialog .icon-btn");
-            if (first) first.focus();
-          });
+          this.$nextTick(whenShown(function () {
+            return self.$root.querySelector(".dialog-body input:not([type=hidden]), .dialog-body select, .dialog-body textarea") || self.$root.querySelector(".dialog .icon-btn");
+          }, function (first) {
+            if (self.open && first) first.focus();
+          }));
         },
         hide: function () {
           if (!this.open) return;
