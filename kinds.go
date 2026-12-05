@@ -477,6 +477,9 @@ func (f *Field[T, V]) cell(ctx context.Context, env *renderEnv, row *T) cellData
 	if f.upload != nil {
 		return f.fileCell(ctx, env, c, row, v)
 	}
+	if f.widget != nil {
+		return f.widgetCell(ctx, env, c, any(v).(string))
+	}
 	if f.format != nil {
 		c.Kind, c.Text = "text", f.format(v)
 		return c
@@ -559,6 +562,25 @@ func (f *Field[T, V]) cell(ctx context.Context, env *renderEnv, row *T) cellData
 			c.Kind, c.Text = "text", f.c.show(env, v)
 		}
 	}
+	return c
+}
+
+// widgetCell shows the widget's rendering on the detail page and its
+// visible text elsewhere.
+func (f *Field[T, V]) widgetCell(ctx context.Context, env *renderEnv, c cellData, v string) cellData {
+	if strings.TrimSpace(v) == "" {
+		c.Kind, c.Text = "null", "—"
+		return c
+	}
+	if !env.detail {
+		c.Kind, c.Text = "text", truncate(f.widget.Text(v), 80)
+		return c
+	}
+	if comp, err := f.widget.Display(ctx, v); err == nil && comp != nil {
+		c.Kind, c.HTML = "html", comp
+		return c
+	}
+	c.Kind, c.Text = "pre", v
 	return c
 }
 

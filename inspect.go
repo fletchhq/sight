@@ -68,6 +68,7 @@ type fieldInspect struct {
 	DependsOn  []string `json:"depends_on"`
 	Options    []string `json:"options"`
 	Target     string   `json:"target,omitempty"`
+	Widget     string   `json:"widget,omitempty"`
 }
 
 type filterInspect struct {
@@ -295,6 +296,9 @@ func (p *Panel) fieldInspect(fm *fieldMeta) fieldInspect {
 		Name: fm.name, Kind: fm.kind, ValueType: fm.valueType, Nullable: fm.nullable, Required: fm.required,
 		Sortable: fm.sortable, Searchable: fm.searchable, Can: string(fm.can), CanEdit: string(fm.canEdit), Sensitive: fm.sensitive,
 		Visibility: []string{}, DependsOn: append([]string{}, fm.dependsOn...), Options: []string{}, Target: p.slugOf(fm.target),
+	}
+	if fm.widget != nil {
+		fi.Widget = fm.widget.WidgetKind()
 	}
 	if fm.colName != "" {
 		fi.Column = fm.colTable + "." + fm.colName

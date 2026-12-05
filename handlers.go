@@ -122,13 +122,22 @@ func (p *Panel) build() (http.Handler, error) {
 	for _, f := range append([]assets.File{css, js, theme}, assets.Fonts()...) {
 		p.files.Add(f)
 	}
-	p.styles = append([]string{p.prefix + "/_assets/" + css.Name, p.prefix + "/_assets/" + theme.Name}, p.theme.Stylesheets...)
+	wfiles, wscripts, wstyles, wsprite, err := p.widgetAssets()
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range wfiles {
+		p.files.Add(f)
+	}
+	p.styles = append([]string{p.prefix + "/_assets/" + css.Name, p.prefix + "/_assets/" + theme.Name}, wstyles...)
+	p.styles = append(p.styles, p.theme.Stylesheets...)
 	p.script = p.prefix + "/_assets/" + js.Name
+	p.scripts = wscripts
 	extra, err := p.extraIcons()
 	if err != nil {
 		return nil, err
 	}
-	p.sprite = assets.Sprite(extra)
+	p.sprite = assets.Sprite(wsprite + extra)
 
 	// The panel's options come after the caller's so none of them can be
 	// replaced. SSE+POST only: every client write is a POST, which
@@ -172,7 +181,13 @@ func (p *Panel) build() (http.Handler, error) {
 	}
 	var h http.Handler = http.HandlerFunc(p.serve)
 	if p.secure && !p.hosted {
-		h = secure.New(StrictCSP())(h)
+		cfg := StrictCSP()
+		p.widgetCSP(func(dir, src string) {
+			if !slices.Contains(cfg.CSP[dir], src) {
+				cfg.CSP[dir] = append(cfg.CSP[dir], src)
+			}
+		})
+		h = secure.New(cfg)(h)
 	}
 	return h, nil
 }
@@ -456,7 +471,7 @@ func (p *Panel) shell(r *http.Request, title string, crumbs []views.Crumb, body 
 	sh := views.Shell{
 		Title: title + " · " + name, PanelID: p.id, BrandName: name, BrandSub: humanize(p.id),
 		BrandInitial: initials(name, 1), LogoURL: p.brand.LogoURL, Logo: p.brand.Logo,
-		HomeURL: p.brand.HomeURL, Favicon: p.brand.Favicon, Stylesheets: p.styles, Script: p.script,
+		HomeURL: p.brand.HomeURL, Favicon: p.brand.Favicon, Stylesheets: p.styles, Script: p.script, Scripts: p.scripts,
 		Nonce: secure.Nonce(ctx), Crumbs: crumbs, Children: body,
 		UserName: s.ID, UserInitials: initials(s.ID, 2),
 	}
@@ -938,6 +953,37 @@ func (p *Panel) formEvent(ctx context.Context, c *live.Ctx, h formHandle, name s
 			return nil, "", errors.New("sight: no preview")
 		}
 		return nil, "", c.PushEvent("admin:preview", map[string]string{"field": in.Field, "html": html})
+	case "widget.call":
+		var in struct {
+			Field, Op string
+			Seq       int64
+			Data      json.RawMessage
+		}
+		if json.Unmarshal(payload, &in) != nil {
+			return nil, "", errors.New("sight: bad event payload")
+		}
+		res, err := h.widgetCall(ctx, in.Field, in.Op, in.Data)
+		out := map[string]any{"field": in.Field, "op": in.Op, "seq": in.Seq}
+		var fe *FieldErrors
+		switch {
+		case errors.As(err, &fe):
+			msgs := fe.Fields()
+			msg, ok := msgs[in.Field]
+			for _, m := range msgs {
+				if !ok && len(msgs) == 1 {
+					msg = m
+				}
+			}
+			if msg == "" {
+				msg = "This could not be done."
+			}
+			out["error"] = msg
+		case err != nil:
+			return nil, "", err
+		default:
+			out["result"] = res
+		}
+		return nil, "", c.PushEvent("admin:widget", out)
 	case "upload.begin", "upload.done", "upload.clear", "belongs.search", "belongs.pick":
 		var in struct {
 			Field, Type, Token, Q, ID, Key string
@@ -983,7 +1029,7 @@ func (p *Panel) formEvent(ctx context.Context, c *live.Ctx, h formHandle, name s
 
 func isFormEvent(name string) bool {
 	switch name {
-	case "form.change", "form.save", "form.preview", "upload.begin", "upload.done", "upload.clear", "belongs.search", "belongs.pick":
+	case "form.change", "form.save", "form.preview", "upload.begin", "upload.done", "upload.clear", "belongs.search", "belongs.pick", "widget.call":
 		return true
 	}
 	return false

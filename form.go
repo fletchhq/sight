@@ -32,6 +32,7 @@ type formHandle interface {
 	beginUpload(ctx context.Context, field, mt string, size int64) (uploadStart, error)
 	finishUpload(ctx context.Context, field, token string) error
 	clearUpload(ctx context.Context, field, key string) error
+	widgetCall(ctx context.Context, field, op string, data json.RawMessage) (any, error)
 	search(ctx context.Context, field, q string) error
 	pick(ctx context.Context, field, id string) error
 	refresh(ctx context.Context) error
@@ -321,6 +322,9 @@ func (st *formState[T, ID]) save(ctx context.Context, payload map[string][]strin
 		}
 		raw := st.draft[fm.name]
 		v, null, err := f.decode(env, raw)
+		if err == nil {
+			v, err = cleanWidget(ctx, fm, v, null)
+		}
 		if err != nil {
 			errs.Add(fm.name, err.Error())
 			continue
@@ -398,8 +402,14 @@ func (st *formState[T, ID]) save(ctx context.Context, payload map[string][]strin
 	ev := audit.Event{Action: "admin." + rt.m.kind + "." + verb, Resource: resource, Outcome: audit.Success, Metadata: meta}
 	id := st.id
 	kept, replaced := st.uploadChanges(ch)
+	wkept, wreplaced, err := st.widgetUploadChanges(ctx, ch)
+	if err != nil {
+		st.mapSaveError(ctx, err)
+		return "", nil
+	}
+	kept, replaced = append(kept, wkept...), append(replaced, wreplaced...)
 	var released []string
-	err := p.mutate(ctx, &ev, func(ctx context.Context) error {
+	err = p.mutate(ctx, &ev, func(ctx context.Context) error {
 		// Committing first means that without a transaction a failed write
 		// leaks the upload rather than leaving a record without its object.
 		if err := p.commitUploads(ctx, kept); err != nil {
@@ -549,6 +559,15 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		}
 		if mode == modeReadOnly {
 			ff.ReadOnly = true
+			if w := fm.widget; w != nil {
+				v := first(f.formRaw(env, st.row))
+				if ff.Empty = strings.TrimSpace(v) == ""; ff.Empty && fm.hideEmpty {
+					continue
+				}
+				ff.Widget = w.Input(ctx, st.widgetInput(ff, v, fm))
+				fields[fm.name] = ff
+				continue
+			}
 			ff.Display = f.cell(ctx, rt.env(true), st.row)
 			if ff.Display.Kind == "html" {
 				ff.Display = views.Cell{Kind: "pre", Text: html.UnescapeString(first(f.formRaw(env, st.row)))}
@@ -562,6 +581,11 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		}
 		raw := st.draft[fm.name]
 		ff.Value, ff.Values = first(raw), raw
+		if w := fm.widget; w != nil {
+			ff.Widget = w.Input(ctx, st.widgetInput(ff, ff.Value, fm))
+			fields[fm.name] = ff
+			continue
+		}
 		switch fm.kind {
 		case kindSelect, kindStatus, kindMultiSelect:
 			opts, err := f.options(ctx, vals)
@@ -699,6 +723,26 @@ func (st *formState[T, ID]) uploadBox(f FieldDef[T], keys []string) views.Upload
 	b.Full = len(keys) >= fm.upload.MaxFiles
 	b.Count = strconv.Itoa(len(keys)) + " of " + strconv.Itoa(fm.upload.MaxFiles)
 	return b
+}
+
+// widgetInput is what a field's widget renders its control from.
+func (st *formState[T, ID]) widgetInput(ff views.FormField, value string, fm *fieldMeta) WidgetInput {
+	in := WidgetInput{
+		Name: ff.Name, ID: ff.ID, Value: value, Placeholder: ff.Placeholder, LabelID: ff.ID + "-label",
+		ReadOnly: ff.ReadOnly, Required: ff.Required, Invalid: ff.Error != "", Rows: ff.Rows,
+	}
+	if fm.widgetMaxLen != nil {
+		in.MaxLen = max(fm.widgetMaxLen(), 0)
+	}
+	var desc []string
+	if ff.Help != "" {
+		desc = append(desc, ff.ID+"-help")
+	}
+	if ff.Error != "" {
+		desc = append(desc, ff.ID+"-err")
+	}
+	in.DescribedBy = strings.Join(desc, " ")
+	return in
 }
 
 // editable returns the field name when the subject may edit it on this

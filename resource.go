@@ -357,6 +357,7 @@ type resourceRT interface {
 	inParent(ctx context.Context, sc parentScope, rawID string) error
 	fileOf(ctx context.Context, rawID, field string, index int) (string, error)
 	fieldMeta(name string) *fieldMeta
+	widgets() []Widget
 	fieldForColumn(col string) string
 	actionLabel(key string) string
 	canUpdate(ctx context.Context, rawID string) bool

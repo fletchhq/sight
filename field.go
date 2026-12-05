@@ -150,6 +150,9 @@ type fieldMeta struct {
 	valueType              string
 	target                 func(p *Panel) (resourceRT, error)
 	upload                 *Upload
+	widget                 Widget
+	widgetUpload           *Upload
+	widgetMaxLen           func() int
 	multiple               bool
 	span                   int
 	hideEmpty              bool
@@ -588,6 +591,9 @@ func (f *Field[T, V]) check(ctx context.Context, a any, null bool, vals Values) 
 func (f *Field[T, V]) isEmpty(v V) bool {
 	switch x := any(v).(type) {
 	case string:
+		if f.widget != nil {
+			x = f.widget.Text(x)
+		}
 		return strings.TrimSpace(x) == ""
 	case []string:
 		return len(x) == 0

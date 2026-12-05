@@ -1,11 +1,13 @@
 <div class={"field k-" + f.F.Kind} class:field-span-full={f.F.Wide} class:field-span-1={f.F.Narrow} class:has-error={f.F.Error != ""} class:has-action={f.F.Action.Key != "" && !f.F.ReadOnly} data-field={f.F.Name} data-dep={f.F.Dep}>
   {if f.F.ReadOnly}
   <span class="label" id={f.F.ID + "-label"}>{f.F.Label}</span>
-  <div class={"readonly k-" + f.F.Display.Kind} class:is-empty={f.F.Empty} id={f.F.ID} role="group" aria-labelledby={f.F.ID + "-label"}><ReadValue f={f.F} />{if f.F.Action.Key != ""}<FieldActionButton a={f.F.Action} />{/if}</div>
-  {if f.F.Help != ""}<p class="help">{f.F.Help}</p>{/if}
+  {if f.F.Widget != nil}<WidgetSlot c={f.F.Widget} />{if f.F.Action.Key != ""}<FieldActionButton a={f.F.Action} />{/if}{else}<div class={"readonly k-" + f.F.Display.Kind} class:is-empty={f.F.Empty} id={f.F.ID} role="group" aria-labelledby={f.F.ID + "-label"}><ReadValue f={f.F} />{if f.F.Action.Key != ""}<FieldActionButton a={f.F.Action} />{/if}</div>{/if}
+  {if f.F.Help != ""}<p class="help" id={f.F.ID + "-help"}>{f.F.Help}</p>{/if}
   {else}
-  <label class="label" for={f.F.ID}>{f.F.Label}{if f.F.Required}<span class="req" aria-hidden="true">*</span>{/if}</label>
-  {if f.F.Kind == "toggle" || f.F.Kind == "boolean"}
+  {if f.F.Widget != nil}<span class="label" id={f.F.ID + "-label"}>{f.F.Label}{if f.F.Required}<span class="req" aria-hidden="true">*</span>{/if}</span>{else}<label class="label" for={f.F.ID}>{f.F.Label}{if f.F.Required}<span class="req" aria-hidden="true">*</span>{/if}</label>{/if}
+  {if f.F.Widget != nil}
+  <WidgetSlot c={f.F.Widget} />
+  {else if f.F.Kind == "toggle" || f.F.Kind == "boolean"}
   <label class="check-row" for={f.F.ID}>
     <input type="checkbox" class={"input-" + f.F.Kind} id={f.F.ID} name={f.F.Name} value="true" checked={f.F.Checked} aria-invalid={f.F.Error != ""}>
     <span>{if f.F.Placeholder != ""}{f.F.Placeholder}{else}Yes{/if}</span>
@@ -71,7 +73,7 @@
   <input type="text" id={f.F.ID} name={f.F.Name} value={f.F.Value} placeholder={f.F.Placeholder} autocomplete="off" aria-invalid={f.F.Error != ""}>
   {/if}
   {if f.F.Action.Key != ""}<FieldActionButton a={f.F.Action} />{/if}
-  {if f.F.Help != ""}<p class="help">{f.F.Help}</p>{/if}
+  {if f.F.Help != ""}<p class="help" id={f.F.ID + "-help"}>{f.F.Help}</p>{/if}
   {if f.F.Note != ""}<p class="note">{f.F.Note}</p>{/if}
   {if f.F.Error != ""}<p class="error" id={f.F.ID + "-err"}>{f.F.Error}</p>{/if}
   {/if}

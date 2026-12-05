@@ -14,6 +14,11 @@ type Prose struct {
 	Html crest.Component //nolint:staticcheck // ST1003: see above
 }
 
+// WidgetSlot renders the control of a field widget.
+type WidgetSlot struct {
+	C crest.Component
+}
+
 // FieldInput renders one form input, or a read-only value.
 type FieldInput struct {
 	F FormField

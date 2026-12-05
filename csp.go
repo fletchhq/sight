@@ -10,9 +10,10 @@ import (
 )
 
 // CSPSources returns the sources a panel needs beyond 'self', by CSP
-// directive: the bucket origin of presigned uploads under connect-src, and
-// the image service's origin under img-src. Add them to the app's
-// secure.Config.CSP when the app, not the panel, sends the policy.
+// directive: the bucket origin of presigned uploads under connect-src, the
+// image service's origin under img-src, and what field widgets ask for (see
+// WidgetCSP). Add them to the app's secure.Config.CSP when the app, not the
+// panel, sends the policy.
 func CSPSources(p *Panel) map[string][]string {
 	out := map[string][]string{}
 	ctx := context.Background()
@@ -31,6 +32,11 @@ func CSPSources(p *Panel) map[string][]string {
 			add("connect-src", pu.URL)
 		}
 	}
+	p.widgetCSP(func(dir, src string) {
+		if !slices.Contains(out[dir], src) {
+			out[dir] = append(out[dir], src)
+		}
+	})
 	if p.images != nil {
 		if u, err := p.images.URL(ctx, images.Stored("admin/csp-probe"), images.Op{Width: 160, Height: 160, Fit: images.Cover}); err == nil {
 			add("img-src", u)

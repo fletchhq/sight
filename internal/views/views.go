@@ -51,6 +51,8 @@ type Shell struct {
 	Favicon      string
 	Stylesheets  []string
 	Script       string
+	// Scripts load after Script: the field widgets' scripts.
+	Scripts      []string
 	Nonce        string
 	Nav          []NavGroup
 	Crumbs       []Crumb
@@ -429,6 +431,9 @@ type FormField struct {
 	Action ActionButton
 	Combo  Combo
 	Upload UploadBox
+	// Widget, when set, is the control a field widget renders in place of
+	// the kind's input, or of the read-only value.
+	Widget crest.Component
 }
 
 // UploadBox is the dropzone of a File, Image, Files, or Images field. A

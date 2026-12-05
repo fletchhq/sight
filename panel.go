@@ -92,6 +92,7 @@ type Panel struct {
 	files      assets.Server
 	styles     []string
 	script     string
+	scripts    []string
 	sprite     string
 	indexLive  *live.Handler
 	formLive   *live.Handler

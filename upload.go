@@ -360,7 +360,7 @@ type uploadStart struct {
 // beginUpload mints a key and a token for a file the subject is about to
 // upload into field, after checking the field, the size, and the type.
 func (p *Panel) beginUpload(ctx context.Context, resource string, f *fieldMeta, name, mt string, size int64) (uploadStart, error) {
-	u := f.upload
+	u := f.uploadConf()
 	if p.store == nil || u == nil {
 		return uploadStart{}, ErrNotFound
 	}
@@ -399,8 +399,9 @@ func (p *Panel) beginUpload(ctx context.Context, resource string, f *fieldMeta, 
 // fits MaxBytes, and its bytes match the declared type. A bad object is
 // deleted. It returns the key the form may now use.
 func (p *Panel) finishUpload(ctx context.Context, resource string, f *fieldMeta, tok string) (string, error) {
+	u := f.uploadConf()
 	c, err := p.verifyUpload(ctx, tok)
-	if err != nil || c.Resource != resource || c.Field != f.name || f.upload == nil {
+	if err != nil || c.Resource != resource || c.Field != f.name || u == nil {
 		return "", errBadUploadToken
 	}
 	rec, err := p.stateStore().Uploads().Get(ctx, c.Key)
@@ -411,17 +412,17 @@ func (p *Panel) finishUpload(ctx context.Context, resource string, f *fieldMeta,
 	if err != nil {
 		return "", FieldError(f.name, "The upload did not arrive. Try again.")
 	}
-	if meta.Size > f.upload.MaxBytes {
+	if meta.Size > u.MaxBytes {
 		_ = p.store.Delete(ctx, c.Key)
-		return "", FieldError(f.name, "must be at most "+byteSize(f.upload.MaxBytes))
+		return "", FieldError(f.name, "must be at most "+byteSize(u.MaxBytes))
 	}
 	head, err := readHead(ctx, p.store, c.Key)
 	if err != nil {
 		return "", err
 	}
-	if !sniffOK(f.upload, c.Type, head) {
+	if !sniffOK(u, c.Type, head) {
 		_ = p.store.Delete(ctx, c.Key)
-		return "", FieldError(f.name, "The file's contents do not match "+acceptText(f.upload)+".")
+		return "", FieldError(f.name, "The file's contents do not match "+acceptText(u)+".")
 	}
 	return c.Key, nil
 }
@@ -455,10 +456,11 @@ func (p *Panel) serveUpload(w http.ResponseWriter, r *http.Request, tok string) 
 		return
 	}
 	f := rt.fieldMeta(c.Field)
-	if f == nil || f.upload == nil || p.store == nil {
+	if f == nil || f.uploadConf() == nil || p.store == nil {
 		http.NotFound(w, r)
 		return
 	}
+	u := f.uploadConf()
 	rec, err := p.stateStore().Uploads().Get(ctx, c.Key)
 	if err != nil || rec.Committed || rec.Subject != c.Subject {
 		http.Error(w, "forbidden", http.StatusForbidden)
@@ -477,7 +479,7 @@ func (p *Panel) serveUpload(w http.ResponseWriter, r *http.Request, tok string) 
 		http.Error(w, "this upload is already done", http.StatusConflict)
 		return
 	}
-	body := http.MaxBytesReader(w, r.Body, f.upload.MaxBytes)
+	body := http.MaxBytesReader(w, r.Body, u.MaxBytes)
 	head := make([]byte, 512)
 	n, err := io.ReadFull(body, head)
 	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
@@ -485,11 +487,11 @@ func (p *Panel) serveUpload(w http.ResponseWriter, r *http.Request, tok string) 
 		return
 	}
 	head = head[:n]
-	if !sniffOK(f.upload, c.Type, head) {
+	if !sniffOK(u, c.Type, head) {
 		http.Error(w, "the file's contents do not match its type", http.StatusUnsupportedMediaType)
 		return
 	}
-	_, err = storage.PutWithOptions(ctx, p.store, c.Key, io.MultiReader(bytes.NewReader(head), body), storage.PutOptions{ContentType: c.Type, Visibility: f.upload.Visibility})
+	_, err = storage.PutWithOptions(ctx, p.store, c.Key, io.MultiReader(bytes.NewReader(head), body), storage.PutOptions{ContentType: c.Type, Visibility: u.Visibility})
 	if err != nil {
 		_ = p.store.Delete(context.WithoutCancel(ctx), c.Key)
 		var mbe *http.MaxBytesError
