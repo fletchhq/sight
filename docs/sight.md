@@ -16,7 +16,7 @@ panel := sight.New("admin",
 	sight.WithPolicy(policy),           // *rbac.Policy, required
 	sight.WithSubject(subjectForUser),  // func(ctx, userID) (rbac.Subject, error), required
 	sight.WithTxAudit(sight.SQLAudit),  // audit rows commit with the write
-	sight.WithMarkdown(renderMarkdown), // app-supplied sanitizing renderer
+	sight.WithMarkdown(renderMarkdown), // optional; overrides the built-in pure-Go sanitizing renderer
 )
 if err := panel.Register(ProductResource(), OrderResource(repo)); err != nil {
 	return err
@@ -41,7 +41,7 @@ if err := fletch.MountAdmin(app, panel); err != nil { // serves /admin
 | `WithAudit(...)` | Audit recorder for standalone panels or overrides |
 | `WithTxAudit(sight.SQLAudit)` | Writes audit records inside the database write transaction |
 | `WithState(StateStore)` | Storage for saved views, column toggles, action runs, and upload ledger |
-| `WithMarkdown(fn)` | App-supplied `func(string) (string, error)` sanitizing renderer for `Markdown` fields |
+| `WithMarkdown(fn)` | Optional `func(string) (string, error)` renderer override for `Markdown` fields (Sight ships with a built-in pure-Go XSS-sanitizing default) |
 | `WithLoginURL(url)` | Redirect target for unauthenticated page requests |
 | `WithCSRFSecret(...)` / `WithCSRFToken(...)` | CSRF source for standalone panels |
 | `WithLiveOptions(...)` | Extra Live options; cannot override the event authorizer, CSRF token, session binding, layout, or SSE+POST transport |
@@ -104,7 +104,7 @@ sight.NewResource("products", repo,
 	)
 ```
 
-A resource builder supports `.Key(fn)`, `.Title(fn)`, `.Fields(...)`, `.Filters(...)`, `.Lenses(...)`, `.Relations(...)`, `.Actions(...)`, `.Pages(...)`, and `.Cards(...)`.
+A resource builder supports `.Key(fn)`, `.Title(fn)`, `.Fields(...)`, `.Sections(...)`, `.Filters(...)`, `.Lenses(...)`, `.Relations(...)`, `.Actions(...)`, `.Pages(...)`, and `.Cards(...)`.
 
 Navigation options work on both resources and custom pages: `InGroup(name)`, `Icon(name)`, `NavOrder(n)`, `NavBadge(fn)`, `Hidden()`, and `Can(perm)`. Resources also take `Labels(singular, plural)`.
 
@@ -120,11 +120,11 @@ Navigation options work on both resources and custom pages: `InGroup(name)`, `Ic
 
 Core field kinds:
 
-- Text and rich input: `Text`, `Textarea`, `Markdown` (rendered via `WithMarkdown`), `JSON`, `KeyValue`
+- Text and rich input: `Text`, `Textarea`, `Markdown` (built-in pure-Go XSS-sanitizing preview; override with `WithMarkdown`), `JSON`, `KeyValue`
 - Numbers and money: `Number`, `Money` (integer minor units, exact decimal parsing, formatted with `sight.FormatMoney`)
 - Choices and state: `Boolean`, `Toggle`, `Select`, `MultiSelect`, `Tags`, `Status` (read-only on forms unless `.Editable()`), `Badge`
 - Dates: `Date`, `DateTime`
-- Media: `File`, `Image` (see Signed-token uploads below)
+- Media: `File`, `Image`, `Files`, `Images` (see Signed-token file and image uploads below)
 
 Modifiers and server-side hooks:
 
@@ -136,12 +136,48 @@ Modifiers and server-side hooks:
 - `.Sensitive()` omits the field from CSV exports and `Cmd+K` global search.
 - `.AuditValues()` records before and after values in audit entries for this field.
 - `.DependsOn(...)`, `.VisibleWhen(...)`, `.OptionsFunc(...)`, and `.DefaultFunc(...)` all run on the server. A submitted value outside the current server-computed options never saves.
+- `.Span(n)` spans `1` or `2` columns inside a 2-column section (`Textarea`, `Markdown`, `JSON`, `KeyValue`, `Files`, and `Images` default to `Span(2)`; other fields default to `Span(1)`).
+- `.HideWhenEmpty()` omits empty values on detail pages and on read-only fields in forms; non-hidden empty read-only fields display as a muted `"—"`.
+- `.WriteOnly()` marks a form-only input that accepts a `nil` getter, starts empty, and is never read back. Non-empty submitted values arrive in `Changes` and write to `Col` if set; empty submissions are omitted.
+- `.Action(a FieldAction)` attaches one row action beside the field value on both detail pages and edit forms (auto-registers the action, rejects bulk-only actions, and falls back to the page header if the field is hidden).
+
+### Form and detail sections
+
+Group form and detail fields into cards with `sight.Section[T]` and `res.Sections(...)`. Callers pass `[T]` explicitly because Go does not infer `T` from a variadic interface argument (same as `sight.Action[T, ID, In]`):
+
+| Function / Method | Purpose |
+| --- | --- |
+| `sight.Section[T](title, fields...)` | Creates a 2-column `*SectionDef[T]` card |
+| `.Help(text)` | Adds help text under the section title on forms (omitted on detail pages, capped at `65ch`) |
+| `.Columns(n)` | Sets `1` or `2` columns (other values fail at registration) |
+| `.Aside()` | Renders the section in a sticky right rail (`320px` on desktop, stacked below on narrow screens) with compact label/value rows |
+| `res.Sections(ss...)` | Registers sections on the resource |
+
+- Flat `res.Fields(...)` still works unchanged. Fields not placed in any section render first in a default `"Details"` section.
+- Sections render as grouped `.section-card` cards on both forms and detail pages.
+- On create forms (`/new`), read-only fields are omitted. An `.Aside()` section containing only read-only fields does not render on create.
+- Read-only fields on forms render as display-only values (plain text, badges, or file links) instead of disabled input boxes.
+- Form containers cap width at `1000px` without an aside and `1180px` with an aside so inputs stay readable on wide monitors.
+- Boolean checkboxes render inline with visual weight matching surrounding inputs rather than a raised card.
+- On edit forms, an attached `Field.Action` runs its dialog outside the main `<form>`, refreshes the record while preserving unsaved edits, and updates the record version so subsequent saves do not hit optimistic-lock conflicts.
+
+```go
+res.Sections(
+	sight.Section[SinkItem]("Basics", name.Span(2), email, category).Help("Core identity fields."),
+	sight.Section[SinkItem]("Content", body, sight.Text[SinkItem]("change_note", nil).Col(SinkChangeNote).WriteOnly()).Columns(1),
+	sight.Section[SinkItem]("Files", attachment, cover,
+		sight.Images("gallery", sight.Get(func(it *SinkItem) []string { return list(it.Gallery) }),
+			sight.Upload{Prefix: "sink/gallery", MaxBytes: 2 << 20, MaxFiles: 6}).ColJSON(SinkGallery)),
+	sight.Section[SinkItem]("Record", health, contact.ReadOnly(), site.ReadOnly().HideWhenEmpty()).Aside(),
+)
+quantity.Action(restock())
+```
 
 ## Relations
 
 Register associations on a resource with `.Relations(...)`:
 
-- `BelongsTo` renders an async searchable combobox backed by server-side search. Queries run through the target resource's RBAC policy and data `Scope`.
+- `BelongsTo` renders a single selected value with Clear and change/chevron controls, opening an async server-searched popover on click (closing on `Escape` or click-away under strict `@alpinejs/csp`). Queries run through the target resource's RBAC policy and data `Scope`.
 - `HasMany`, `HasManyVia`, and `BelongsToMany` render tabbed relation managers on detail views, and on edit views when `.Inline()` is set.
 
 Relation managers support attaching and detaching existing rows, creating child records in a modal with the foreign key locked to the parent, and editing or deleting child rows inline. Every inline save and delete rechecks authorization, parent membership, and audit logging on the server.
@@ -175,7 +211,10 @@ Two-person approval workflows (for example, requiring a second operator to appro
 
 ## Signed-token file and image uploads
 
-`File` and `Image` fields render a dropzone UI wired to `WithStorage` (`storage.Store`) and `WithImages` (`images.Service`).
+`File`, `Image`, `Files`, and `Images` fields render a dropzone UI wired to `WithStorage` (`storage.Store`) and `WithImages` (`images.Service`).
+
+- **Single-file (`File` / `Image`):** Once a file is uploaded or already present on an edit form, the drop zone hides and only the file card or thumbnail with a Remove button is shown. Clicking Remove clears the value and restores the drop zone.
+- **Multi-file (`Files` / `Images`):** Bind to `[]string` fields with `sight.Upload{MaxFiles: ...}` (defaults to `10`). Uploaded cards and thumbnails render inside the unified drop zone container with per-item Remove buttons and an Add/Drop slot.
 
 - Direct uploads work with `storage.Memory` and local disks.
 - Presigned exact-size `PUT` uploads work with any `storage.UploadSigner` (such as `storage/s3`).
