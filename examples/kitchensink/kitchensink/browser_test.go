@@ -56,25 +56,49 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.t = t
 		open("/admin/kitchen_sink/1/edit")
 		for _, field := range []string{"category", "owner_id"} {
-			input := `[data-field="` + field + `"] .combo-input`
-			list := shown(`[data-field="` + field + `"] .combo-list`)
+			root := `[data-field="` + field + `"] .belongs-one`
+			value := root + ` .belongs-one-value`
+			pop := shown(root + ` .belongs-pop`)
+			if got := p.eval(`String(document.querySelector(` + jsq(root+` .belongs-one-input`) + `).getClientRects().length > 0)`); got != "false" {
+				t.Fatalf("%s shows a search box while closed", field)
+			}
+			openIt := func(what string) {
+				p.eval(`(() => { document.querySelector(` + jsq(value) + `).scrollIntoView({block: "center"}); return "" })()`)
+				p.click(value)
+				p.waitFor(field+" "+what, pop, "true")
+				p.waitFor(field+" search focused", `String(document.activeElement === document.querySelector(`+jsq(root+` .belongs-one-input`)+`))`, "true")
+			}
 			search := func() {
-				p.click(input)
-				p.eval(`(() => { document.activeElement.select(); return "" })()`)
+				openIt("opened")
 				p.call("Input.insertText", map[string]any{"text": "a"})
-				p.waitFor(field+" results", list, "true")
+				p.waitFor(field+" results", `String(document.querySelectorAll(`+jsq(root+` .belongs-opt`)+`).length > 0)`, "true")
 			}
 			search()
 			p.click(`.page-head h1`)
-			p.waitFor(field+" closed by a click outside", list, "false")
-			p.click(input)
-			p.waitFor(field+" reopened", list, "true")
+			p.waitFor(field+" closed by a click outside", pop, "false")
+			openIt("reopened")
 			p.key("Escape")
-			p.waitFor(field+" closed by Escape", list, "false")
+			p.waitFor(field+" closed by Escape", pop, "false")
+			p.waitFor(field+" focus back on the value", `String(document.activeElement === document.querySelector(`+jsq(value)+`))`, "true")
 			search()
-			p.key("Tab")
-			p.waitFor(field+" closed by Tab", list, "false")
+			for range 3 {
+				if p.eval(`String(document.querySelector(`+jsq(root)+`).contains(document.activeElement))`) == "false" {
+					break
+				}
+				p.key("Tab")
+			}
+			p.waitFor(field+" closed when Tab leaves it", pop, "false")
 		}
+		root := `[data-field="category"] .belongs-one`
+		p.click(root + ` .belongs-one-value`)
+		p.waitFor("category opened", shown(root+` .belongs-pop`), "true")
+		p.call("Input.insertText", map[string]any{"text": "Soft"})
+		p.waitFor("Software listed", `String([...document.querySelectorAll(`+jsq(root+` .belongs-opt`)+`)].some((b) => b.textContent.includes("Software")))`, "true")
+		p.eval(`(() => { [...document.querySelectorAll(` + jsq(root+` .belongs-opt`) + `)].find((b) => b.textContent.includes("Software")).click(); return "" })()`)
+		p.waitFor("picked", `document.querySelector(`+jsq(root+` .belongs-one-title`)+`)?.textContent ?? ""`, "Software")
+		p.waitFor("hidden input set", `document.querySelector('input[type=hidden][name="category"]').value`, "software")
+		p.click(root + ` .belongs-one-clear`)
+		p.waitFor("cleared", `document.querySelector('input[type=hidden][name="category"]').value`, "")
 		p.noProblems()
 	})
 

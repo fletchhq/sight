@@ -62,38 +62,43 @@ func TestPopoversCloseInBrowser(t *testing.T) {
 	t.Run("belongs-to", func(t *testing.T) {
 		p.t = t
 		open("/admin/products/1/edit")
-		input := `[data-field="category"] .combo-input`
-		list := shown(`[data-field="category"] .combo-list`)
+		root := `[data-field="category"] .belongs-one`
+		value := root + ` .belongs-one-value`
+		list := shown(root + ` .belongs-pop`)
 		search := func(text string) {
-			u.click(input)
-			u.selectAll()
+			u.click(value)
+			p.waitFor("opened", list, "true")
+			p.waitFor("search focused", `String(document.activeElement?.classList.contains("belongs-one-input"))`, "true")
 			p.call("Input.insertText", map[string]any{"text": text})
-			p.waitFor("results for "+text, list, "true")
+			p.waitFor("results for "+text, `String(document.querySelectorAll(`+jsq(root+` .belongs-opt`)+`).length > 0)`, "true")
 		}
 
 		search("o")
 		u.click(`.page-head h1`)
 		p.waitFor("closed by a click outside", list, "false")
 
-		u.click(input)
-		p.waitFor("reopened on focus", list, "true")
+		u.click(value)
+		p.waitFor("reopened", list, "true")
 		u.key("Escape")
 		p.waitFor("closed by Escape", list, "false")
 
 		search("o")
-		u.key("Tab")
-		p.waitFor("closed when Tab leaves", list, "false")
-		if got := p.eval(`String(!!document.activeElement.closest(".combo"))`); got != "false" {
-			t.Fatalf("Tab kept focus in the combobox")
+		for range 3 {
+			if p.eval(`String(!!document.activeElement.closest(".belongs-one"))`) == "false" {
+				break
+			}
+			u.key("Tab")
 		}
+		p.waitFor("closed when Tab leaves", list, "false")
 
 		search("o")
 		p.eval(`(() => { document.querySelector('[name="name"]').focus(); return "" })()`)
 		p.waitFor("closed when focus moves away", list, "false")
 
 		search("Tool")
-		u.click(`[data-field="category"] .combo-opt`)
-		p.waitFor("picked by mouse", `document.querySelector('[data-field="category"] .combo-chip-text')?.textContent ?? ""`, "Tools")
+		p.waitFor("Tools first", `String(document.querySelector(`+jsq(root+` .belongs-opt`)+`)?.textContent.includes("Tools"))`, "true")
+		u.click(root + ` .belongs-opt`)
+		p.waitFor("picked by mouse", `document.querySelector(`+jsq(root+` .belongs-one-title`)+`)?.textContent ?? ""`, "Tools")
 		p.waitFor("closed after the pick", list, "false")
 		p.noProblems()
 	})
@@ -251,8 +256,4 @@ func (u userInput) key(name string) {
 	for _, typ := range []string{"rawKeyDown", "keyUp"} {
 		u.p.call("Input.dispatchKeyEvent", map[string]any{"type": typ, "key": name, "code": name, "windowsVirtualKeyCode": keyCodes[name]})
 	}
-}
-
-func (u userInput) selectAll() {
-	u.p.eval(`(() => { document.activeElement?.select?.(); return "" })()`)
 }
