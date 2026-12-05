@@ -1,13 +1,9 @@
 package kitchensink
 
 import (
-	"context"
 	"database/sql"
-	"html"
-	"strings"
 
 	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/crest"
 	"github.com/fletchhq/fletch/live"
 	"github.com/fletchhq/sight"
 )
@@ -24,18 +20,6 @@ var Roles = []rbac.Role{
 	}},
 }
 
-// Markdown renders Markdown fields as escaped paragraphs. A real app passes
-// its own sanitizing renderer.
-func Markdown(_ context.Context, src string) (crest.Component, error) {
-	var b strings.Builder
-	for _, para := range strings.Split(strings.TrimSpace(src), "\n\n") {
-		if para = strings.TrimSpace(para); para != "" {
-			b.WriteString("<p>" + html.EscapeString(para) + "</p>")
-		}
-	}
-	return crest.RawString(b.String()), nil
-}
-
 // NewPanel builds the kitchen sink panel at /admin. db serves the
 // read-only activity resource; the Nock database comes from WithDB or
 // fletch.MountAdmin.
@@ -48,7 +32,6 @@ func NewPanel(db *sql.DB, opts ...sight.PanelOption) (*sight.Panel, error) {
 		sight.WithBrand(sight.Brand{Name: "Sight Kitchen Sink"}),
 		sight.WithPolicy(pol),
 		sight.WithTxAudit(sight.SQLAudit),
-		sight.WithMarkdown(Markdown),
 		sight.WithNav(sight.Group("Kitchen Sink", "box"), sight.Group("Catalog", "package"), sight.Group("People", "users")),
 		sight.WithDashboard(Metrics()...),
 	}

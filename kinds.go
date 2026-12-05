@@ -73,8 +73,8 @@ func Textarea[T any](name string, get Getter[T, string]) *Field[T, string] {
 	return f
 }
 
-// Markdown is a string field shown through the panel's WithMarkdown
-// renderer, or as escaped text without one.
+// Markdown is a string field rendered on the detail page and in the
+// editor's Preview tab by the panel's Markdown renderer (see WithMarkdown).
 func Markdown[T any](name string, get Getter[T, string]) *Field[T, string] {
 	f := newField(kindMarkdown, name, get, stringCodec)
 	f.rows = 8

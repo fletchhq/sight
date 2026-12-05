@@ -27,6 +27,7 @@ import (
 	"github.com/fletchhq/fletch/router"
 	"github.com/fletchhq/fletch/storage"
 	"github.com/fletchhq/sight/internal/assets"
+	"github.com/fletchhq/sight/internal/markdown"
 )
 
 // Host is what a framework hands a panel when it mounts it. fletch.AdminHost
@@ -127,7 +128,7 @@ func New(id string, opts ...PanelOption) *Panel {
 		id: id, path: "/" + id, access: rbac.Permission(id + ":access"),
 		subjectTTL: 30 * time.Second, tz: time.UTC, secure: true,
 		csrfToken: auth.CSRFTokenFromRequest, bySlug: map[string]resourceRT{},
-		exportMax: 100000, bulkMax: 500,
+		exportMax: 100000, bulkMax: 500, markdown: defaultMarkdown,
 	}
 	if !panelIDRE.MatchString(id) {
 		p.defErrs = append(p.defErrs, fmt.Errorf("panel id %q must match [a-z][a-z0-9-]*", id))
@@ -234,10 +235,17 @@ func WithState(s StateStore) PanelOption { return func(p *Panel) { p.state = s }
 // WithTimeZone sets the zone dates are shown and entered in. Default UTC.
 func WithTimeZone(loc *time.Location) PanelOption { return func(p *Panel) { p.tz = loc } }
 
-// WithMarkdown renders Markdown fields. The renderer must sanitize its
-// output; without one, Markdown shows as escaped text.
+// WithMarkdown replaces the renderer of Markdown fields on detail pages and
+// in the editor's preview. The renderer must sanitize its output. The
+// default is a pure-Go CommonMark core renderer that escapes raw HTML and
+// allows only http, https, mailto, tel, and relative URLs; nil shows
+// Markdown as escaped text.
 func WithMarkdown(fn func(ctx context.Context, src string) (crest.Component, error)) PanelOption {
 	return func(p *Panel) { p.markdown = fn }
+}
+
+func defaultMarkdown(_ context.Context, src string) (crest.Component, error) {
+	return crest.RawString(markdown.Render(src)), nil
 }
 
 // WithMoneyFormat replaces the en-US money display.

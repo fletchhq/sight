@@ -89,6 +89,17 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.noProblems()
 	})
 
+	t.Run("markdown-preview", func(t *testing.T) {
+		p.t = t
+		open("/admin/kitchen_sink/1/edit")
+		tab := `.md-edit[data-field="body"] .tab:nth-child(2)`
+		p.eval(`(() => { document.querySelector(` + jsq(tab) + `).scrollIntoView({block: "center"}); return "" })()`)
+		p.click(tab)
+		p.waitFor("rendered preview", `document.querySelector('.md-edit[data-field="body"] .md-preview').innerHTML`, "<p>A <strong>Markdown</strong> body.</p>\n<p>With two paragraphs.</p>")
+		p.waitFor("preview shown", shown(`.md-edit[data-field="body"] .md-preview`), "true")
+		p.noProblems()
+	})
+
 	t.Run("last-row-menu", func(t *testing.T) {
 		p.t = t
 		open("/admin/kitchen_sink")
