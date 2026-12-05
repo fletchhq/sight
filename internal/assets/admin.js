@@ -430,6 +430,7 @@
           this.pos = s;
         },
         search: function (e) {
+          if (document.activeElement !== e.target) return;
           this.show();
           this.active = -1;
           this.send("data-search", { q: e.target.value });
@@ -560,6 +561,7 @@
           if (stop) stop();
         },
         search: function (e) {
+          if (!this.shown) return;
           this.active = -1;
           this.send("data-search", { q: e.target.value });
         },
