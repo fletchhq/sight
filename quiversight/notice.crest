@@ -1,0 +1,1 @@
+<section class="card quiver-notice" role="status"><ui.EmptyState Icon="circle-alert" Text={n.Text} /></section>

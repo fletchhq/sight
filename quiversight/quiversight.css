@@ -1,0 +1,37 @@
+/* Quiver for Sight: only what Sight's own classes do not cover. Colors come
+   from Sight's --admin-* tokens, so light and dark follow the panel. */
+.content > [data-f-live]:has(> .quiver), .quiver, .quiver > * { min-width: 0; }
+.quiver a.lens { text-decoration: none; }
+.quiver-toolbar { justify-content: space-between; }
+.quiver-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.quiver-filter select { min-width: 160px; max-width: 260px; }
+.quiver-purge .confirm-q, .quiver-acts .confirm-q { overflow-wrap: anywhere; }
+.quiver-jobs td, .quiver-queues td, .quiver-schedules td { vertical-align: middle; }
+.table.quiver-jobs th, .table.quiver-jobs td { padding: 0 10px; }
+.table.quiver-jobs th:first-child, .table.quiver-jobs td:first-child { padding-left: 16px; }
+.table.quiver-jobs th:last-child, .table.quiver-jobs td:last-child { padding-right: 16px; }
+.quiver-jobs td.mono { font-size: 13px; }
+.quiver-id { user-select: all; color: var(--admin-ink); text-decoration: none; }
+a.quiver-id:hover { text-decoration: underline; text-underline-offset: 3px; }
+.quiver-time { white-space: nowrap; color: var(--admin-ink-2); font-size: 13px; }
+.quiver-dur { display: block; color: var(--admin-muted); font-size: 12px; }
+.table td.quiver-err { white-space: normal; min-width: 140px; max-width: 220px; color: var(--admin-danger); font-size: 12.5px; overflow-wrap: anywhere; }
+.table td.quiver-acts { white-space: nowrap; text-align: right; overflow: visible; max-width: none; }
+.quiver-acts > .btn, .quiver-acts > .confirm { margin-left: 4px; vertical-align: middle; }
+.quiver-acts .confirm { display: inline-flex; }
+.quiver-acts .confirm-box { padding: 2px 2px 2px 10px; gap: 4px; }
+.quiver-count { color: var(--admin-ink); text-decoration: none; }
+.quiver-count:hover { text-decoration: underline; text-underline-offset: 3px; }
+.quiver-count.danger { color: var(--admin-danger); font-weight: 600; }
+.quiver-section { display: grid; gap: 10px; }
+.quiver-h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--admin-ink); }
+.quiver-notice .empty { padding: 28px 16px; }
+.quiver-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.quiver-detail .kv dd { overflow-wrap: anywhere; }
+.quiver-payload, .quiver-meta { display: grid; gap: 10px; }
+.quiver-note { margin: 0; color: var(--admin-muted); font-size: 13px; }
+.quiver-pre { margin: 0; padding: 12px 14px; max-height: 520px; overflow: auto; border: 1px solid var(--admin-hairline); border-radius: var(--admin-radius-sm); background: var(--admin-sunken); color: var(--admin-ink); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quiver-error { color: var(--admin-danger); }
+@media (max-width: 900px) {
+  .quiver-detail { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,75 @@
+<section class="page quiver">
+  <header class="page-head">
+    <div class="page-heading">
+      <h1>Queues &amp; schedules</h1>
+      <p class="lead">Each queue's jobs by state, and the schedules this process registered.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href={v.jobsHref()}><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>Jobs</a>
+      <button type="button" class="btn" data-op="refresh" on:click={v.Refresh}><svg class="icon" aria-hidden="true"><use href="#i-loader"></use></svg>Refresh</button>
+    </div>
+  </header>
+  {if v.Error != ""}<div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"></use></svg><p>{v.Error}</p></div>{/if}
+  <section class="quiver-section" aria-labelledby="quiver-queues-title">
+    <h2 class="quiver-h2" id="quiver-queues-title">Queues</h2>
+    {if v.Notice != ""}
+    <Notice Text={v.Notice} />
+    {else}
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table class="table quiver-queues">
+          <thead><tr>
+            <th scope="col">Queue</th><th scope="col">Status</th>
+            {for _, h := range v.stateHeads() key h}<th scope="col" class="num">{h}</th>{/for}
+            {if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}
+          </tr></thead>
+          <tbody>
+            {for _, q := range v.Queues key q.Name}
+            <tr>
+              <td><a class="mono" href={q.Href}>{q.Name}</a></td>
+              <td><ui.Badge Text={q.Status} Tone={q.Tone} /></td>
+              {for _, c := range q.Counts key c.State}<td class="num mono"><a class={"quiver-count " + c.Tone} href={c.Href} aria-label={c.State + " jobs in " + q.Name + ": " + c.Count}>{c.Count}</a></td>{/for}
+              {if v.Manage}
+              <td class="quiver-acts">
+                {if q.Paused}<button type="button" class="btn btn-sm" data-op="resume" data-queue={q.Name} on:click={v.SetPaused(QueueAction{Name: q.Name, Pause: false, p: v.p})}>Resume</button>{else}<button type="button" class="btn btn-sm" data-op="pause" data-queue={q.Name} on:click={v.SetPaused(QueueAction{Name: q.Name, Pause: true, p: v.p})}>Pause</button>{/if}
+              </td>
+              {/if}
+            </tr>
+            {/for}
+          </tbody>
+        </table>
+      </div>
+      {if len(v.Queues) == 0}<ui.EmptyState Icon="inbox" Text="No queue has jobs or is paused." />{/if}
+    </div>
+    {/if}
+  </section>
+  <section class="quiver-section" aria-labelledby="quiver-schedules-title">
+    <h2 class="quiver-h2" id="quiver-schedules-title">Schedules</h2>
+    {if v.ScheduleNotice != ""}
+    <Notice Text={v.ScheduleNotice} />
+    {else}
+    <div class="card table-card">
+      <div class="table-scroll">
+        <table class="table quiver-schedules">
+          <thead><tr>
+            <th scope="col">Schedule</th><th scope="col">Spec</th><th scope="col">Kind</th><th scope="col">Next run</th>
+            {if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}
+          </tr></thead>
+          <tbody>
+            {for _, s := range v.Schedules key s.Name}
+            <tr>
+              <td class="mono">{s.Name}</td>
+              <td class="mono">{s.Spec}</td>
+              <td class="mono">{s.Kind}</td>
+              <td class="quiver-time" title={s.Next.Title}>{s.Next.Text}</td>
+              {if v.Manage}<td class="quiver-acts"><button type="button" class="btn btn-sm" data-op="run" data-schedule={s.Name} on:click={v.RunNow(ScheduleAction{Name: s.Name, p: v.p})}><svg class="icon" aria-hidden="true"><use href="#i-zap"></use></svg>Run now</button></td>{/if}
+            </tr>
+            {/for}
+          </tbody>
+        </table>
+      </div>
+      {if len(v.Schedules) == 0}<ui.EmptyState Icon="inbox" Text="This process registered no schedules." />{/if}
+    </div>
+    {/if}
+  </section>
+</section>

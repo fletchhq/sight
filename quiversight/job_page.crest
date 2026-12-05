@@ -1,0 +1,54 @@
+<section class="page quiver">
+  <a class="back" href={v.jobsHref()}><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>Jobs</a>
+  <header class="page-head">
+    <div class="page-heading">
+      <div class="title-row"><h1>{if v.Job.Row.Kind != ""}{v.Job.Row.Kind}{else}Job{/if}</h1>{if v.Job.Row.State != ""}<ui.Badge Text={v.Job.Row.State} Tone={v.Job.Row.Tone} />{/if}</div>
+      <p class="lead"><code class="quiver-id mono">{v.ID}</code></p>
+    </div>
+    {if v.Notice == "" && !v.Gone}
+    <div class="page-actions">
+      <button type="button" class="btn" data-op="refresh" on:click={v.Refresh}><svg class="icon" aria-hidden="true"><use href="#i-loader"></use></svg>Refresh</button>
+      {if v.Manage && v.Job.Row.CanRetry}<button type="button" class="btn btn-primary" data-op="retry" on:click={v.Retry(JobAction{ID: v.ID, p: v.p, op: ActionRetry})}>Retry</button>{/if}
+      {if v.Manage && v.Job.Row.CanCancel}<button type="button" class="btn" data-op="cancel" on:click={v.Cancel(JobAction{ID: v.ID, p: v.p, op: ActionCancel})}>Cancel</button>{/if}
+      {if v.Manage}
+      <div class="confirm" x-data="adminConfirm">
+        <button type="button" class="btn" x-show="idle" x-on:click="ask"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>Delete</button>
+        <div class="confirm-box" x-show="asking" x-cloak>
+          <span class="confirm-q">Delete this job?</span>
+          <button type="button" class="btn" x-on:click="cancel">Cancel</button>
+          <button type="button" class="btn btn-danger" data-op="delete" on:click={v.Delete(JobAction{ID: v.ID, p: v.p, op: ActionDelete})}>Delete</button>
+        </div>
+      </div>
+      {/if}
+    </div>
+    {/if}
+  </header>
+  {if v.Notice != ""}
+  <Notice Text={v.Notice} />
+  {else if v.Gone}
+  <section class="card"><ui.EmptyState Icon="inbox" Text="This job is gone: it was deleted, purged, or pruned after its retention." /></section>
+  {else}
+  {if v.Error != ""}<div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"></use></svg><p>{v.Error}</p></div>{/if}
+  <div class="quiver-detail">
+    <ui.Card Title="Job"><div class="card-body"><dl class="kv">{for _, f := range v.Job.Fields key f.Label}<div class="kv-row"><dt>{f.Label}</dt><dd class:mono={f.Mono}>{f.Value}</dd></div>{/for}</dl></div></ui.Card>
+    <ui.Card Title="Timeline"><div class="card-body"><dl class="kv">{for _, f := range v.Job.Times key f.Label}<div class="kv-row"><dt>{f.Label}</dt><dd class:mono={f.Mono}>{f.Value}</dd></div>{/for}</dl></div></ui.Card>
+  </div>
+  {if v.Job.Row.FullError != ""}
+  <ui.Card Title="Error"><div class="card-body"><pre class="quiver-pre quiver-error">{v.Job.Row.FullError}</pre></div></ui.Card>
+  {/if}
+  <ui.Card Title="Payload">
+    <div class="card-body quiver-payload">
+      {if v.Job.PayloadNote != ""}<p class="quiver-note">{v.Job.PayloadNote}</p>{/if}
+      {if v.Job.Payload != ""}<pre class="quiver-pre">{v.Job.Payload}</pre>{/if}
+    </div>
+  </ui.Card>
+  {if len(v.Job.Tags) > 0 || len(v.Job.Meta) > 0}
+  <ui.Card Title="Tags and meta">
+    <div class="card-body quiver-meta">
+      {if len(v.Job.Tags) > 0}<div class="chips">{for i, t := range v.Job.Tags key i}<span class="chip mono">{t}</span>{/for}</div>{/if}
+      {if len(v.Job.Meta) > 0}<dl class="kv">{for _, f := range v.Job.Meta key f.Label}<div class="kv-row"><dt class="mono">{f.Label}</dt><dd class="mono">{f.Value}</dd></div>{/for}</dl>{/if}
+    </div>
+  </ui.Card>
+  {/if}
+  {/if}
+</section>

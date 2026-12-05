@@ -1,0 +1,76 @@
+<section class="page quiver">
+  <header class="page-head">
+    <div class="page-heading">
+      <h1>Jobs</h1>
+      <p class="lead">Stored jobs of the queue, newest first.{if v.Shown != ""} {v.Shown}{/if}</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn" href={v.Base + "quiver-queues"}><svg class="icon" aria-hidden="true"><use href="#i-columns"></use></svg>Queues &amp; schedules</a>
+      {if v.Notice == ""}<button type="button" class="btn" data-op="refresh" on:click={v.Refresh}><svg class="icon" aria-hidden="true"><use href="#i-loader"></use></svg>Refresh</button>{/if}
+    </div>
+  </header>
+  {if v.Notice != ""}
+  <Notice Text={v.Notice} />
+  {else}
+  {if v.Error != ""}<div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"></use></svg><p>{v.Error}</p></div>{/if}
+  <nav class="lenses" aria-label="Job states">{for _, l := range v.Lenses key l.Label}<a class="lens" class:active={l.Active} href={l.Href} aria-current={l.aria()}>{l.Label}{if l.Count != ""}<span class="count mono">{l.Count}</span>{/if}</a>{/for}</nav>
+  <div class="toolbar quiver-toolbar">
+    <form class="quiver-filters" method="get" action={v.action()}>
+      {if v.State != ""}<input type="hidden" name="state" value={string(v.State)}>{/if}
+      <label class="quiver-filter"><span class="sr-only">Queue</span><span class="select-wrap"><select name="queue" aria-label="Queue">{for _, o := range v.Queues key o.Value}<option value={o.Value} selected={o.Selected}>{o.Label}</option>{/for}</select><svg class="icon select-ind" aria-hidden="true"><use href="#i-chevrons-up-down"></use></svg></span></label>
+      <label class="quiver-filter"><span class="sr-only">Kind</span><span class="select-wrap"><select name="kind" aria-label="Kind">{for _, o := range v.Kinds key o.Value}<option value={o.Value} selected={o.Selected}>{o.Label}</option>{/for}</select><svg class="icon select-ind" aria-hidden="true"><use href="#i-chevrons-up-down"></use></svg></span></label>
+      <button type="submit" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>Filter</button>
+      {if v.Filtered}<a class="btn btn-link" href={v.clearHref()}>Clear</a>{/if}
+    </form>
+    {if v.PurgeBox.Show}
+    <div class="confirm quiver-purge" x-data="adminConfirm">
+      <button type="button" class="btn" x-show="idle" x-on:click="ask"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>{v.PurgeBox.Label}</button>
+      <div class="confirm-box" x-show="asking" x-cloak>
+        <span class="confirm-q">{v.PurgeBox.Question}</span>
+        <button type="button" class="btn" x-on:click="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" data-op="purge" on:click={v.Purge(PurgeAction{State: v.State, Queue: v.Queue, Kind: v.Kind, p: v.p})}>Purge</button>
+      </div>
+    </div>
+    {/if}
+  </div>
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="table quiver-jobs">
+        <thead><tr>
+          <th scope="col">ID</th><th scope="col">Kind</th><th scope="col">Queue</th><th scope="col">State</th>
+          <th scope="col" class="num">Attempts</th><th scope="col" class="num">Priority</th>
+          <th scope="col">Enqueued</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Error</th>
+          {if v.Manage}<th scope="col"><span class="sr-only">Actions</span></th>{/if}
+        </tr></thead>
+        <tbody>
+          {for _, j := range v.Jobs key j.ID}
+          <tr>
+            <td><a class="quiver-id mono" href={j.Href} title={j.ID}>{j.Short}</a></td>
+            <td class="mono">{j.Kind}</td>
+            <td class="mono">{j.Queue}</td>
+            <td><ui.Badge Text={j.State} Tone={j.Tone} /></td>
+            <td class="num mono">{j.Attempts}</td>
+            <td class="num mono">{j.Priority}</td>
+            <td class="quiver-time" title={j.Enqueued.Title}>{j.Enqueued.Text}</td>
+            <td class="quiver-time" title={j.Started.Title}>{j.Started.Text}</td>
+            <td class="quiver-time" title={j.Finished.Title}>{j.Finished.Text}{if j.Duration != ""}<span class="quiver-dur mono">{j.Duration}</span>{/if}</td>
+            <td class="quiver-err" title={j.FullError}>{j.Error}</td>
+            {if v.Manage}
+            <td class="quiver-acts">
+              {if j.CanRetry}<button type="button" class="btn btn-sm" data-op="retry" data-job={j.ID} on:click={v.Retry(JobAction{ID: j.ID, p: v.p, op: ActionRetry})}>Retry</button>{/if}
+              {if j.CanCancel}<button type="button" class="btn btn-sm" data-op="cancel" data-job={j.ID} on:click={v.Cancel(JobAction{ID: j.ID, p: v.p, op: ActionCancel})}>Cancel</button>{/if}
+              <div class="confirm" x-data="adminConfirm">
+                <button type="button" class="btn btn-sm" x-show="idle" x-on:click="ask" aria-label={"Delete job " + j.ID}><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button>
+                <span class="confirm-box" x-show="asking" x-cloak><span class="confirm-q">Delete?</span><button type="button" class="btn btn-sm" x-on:click="cancel">No</button><button type="button" class="btn btn-sm btn-danger" data-op="delete" data-job={j.ID} on:click={v.Delete(JobAction{ID: j.ID, p: v.p, op: ActionDelete})}>Delete</button></span>
+              </div>
+            </td>
+            {/if}
+          </tr>
+          {/for}
+        </tbody>
+      </table>
+    </div>
+    {if len(v.Jobs) == 0}<ui.EmptyState Icon="inbox" Text="No jobs match." />{/if}
+  </div>
+  {/if}
+</section>

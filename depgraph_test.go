@@ -44,6 +44,15 @@ func TestRootDoesNotImportRichtext(t *testing.T) {
 	}
 }
 
+// Panels without a job queue must not link the Quiver plugin.
+func TestRootDoesNotImportQuiversight(t *testing.T) {
+	for _, pkg := range listDeps(t, ".") {
+		if pkg == "github.com/fletchhq/sight/quiversight" || strings.HasPrefix(pkg, "github.com/fletchhq/sight/quiversight/") {
+			t.Errorf("root sight package depends on %s", pkg)
+		}
+	}
+}
+
 // A public site renders rich text without linking the admin panel.
 func TestRichtextDoesNotImportSight(t *testing.T) {
 	for _, pkg := range listDeps(t, "./richtext") {
