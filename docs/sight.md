@@ -341,3 +341,7 @@ When `go.mod` requires `github.com/fletchhq/sight`, `fletch check` runs diagnost
 - `sighttest.LeakScan` crawls a panel as each configured subject across pages, Live views, `Cmd+K` searches (`Searches`), CSV exports, relations, and custom `Probe`s (`MaxPages` defaults to 400), failing the test if any tenant or partner sentinel value leaks to another subject.
 
 `examples/shop` demonstrates all of these features end to end on SQLite and Postgres 17, including headless Chromium strict-CSP acceptance tests. `examples/kitchensink` puts every field kind, filter, lens, relation, action, dashboard widget, and `sight/ui` component on one panel over seeded in-memory SQLite: `cd examples/kitchensink && go run .` serves it at `http://127.0.0.1:8080/admin` (`PORT` overrides the port).
+
+## Plugins
+
+Package reusable back-office features as `sight.Plugin` implementations installed via `sight.WithPlugins(...)` or `panel.Use(...)`; see [plugins.md](plugins.md). For Quiver job-queue inspection and management (running/pending/failed/completed KPIs, jobs list and detail, retry/cancel/delete/purge, queue pause/resume, and schedules), install `github.com/fletchhq/sight/quiversight`; see [quiversight.md](quiversight.md).

@@ -1,11 +1,11 @@
 ---
 name: sight
-description: "Use when building or changing a Sight back-office panel or plugin: resources, sections, fields, rich text, widgets, uploads, actions, dashboards, trash, impersonation."
+description: "Use when building or changing a Sight back-office panel or plugin: resources, sections, fields, rich text, widgets, uploads, actions, dashboards, trash, impersonation, quiversight."
 ---
 
 # Sight
 
-Read when a change touches `github.com/fletchhq/sight`, `sight/richtext`, a resource, a panel, or a plugin.
+Read when a change touches `github.com/fletchhq/sight`, `sight/richtext`, `sight/quiversight`, a resource, a panel, or a plugin.
 
 ## Rules
 
@@ -25,6 +25,7 @@ Read when a change touches `github.com/fletchhq/sight`, `sight/richtext`, a reso
 - Include `sight.Tables` in the Nock schema so `fletch db generate` creates the panel's state tables; Sight never runs DDL.
 - Package a feature as a `sight.Plugin`: `PluginID()` matching `[a-z][a-z0-9-]*` and `Install(in *sight.Installer) error`, which declares resources, pages, widgets, nav, and a same-origin stylesheet and does no I/O. Install with `sight.WithPlugins(...)` or `panel.Use(...)` before serving. A failed install leaves nothing behind. Plugins get no extra privileges and the installer exposes no panel services.
 - Styling uses the `--admin-*` CSS tokens with `light-dark()`; plugin CSS is a same-origin file, never inline.
+- Quiver jobs: install `quiversight.Plugin(m, ...)` (`github.com/fletchhq/sight/quiversight`, ID `"quiver"`) and mount `quiversight.StylesheetHandler()` at `quiversight.StylesheetPath` (or `WithStylesheetPath`). Defaults: `"Jobs"` group, `quiver:view` / `quiver:manage`, limit `100`, panel path `"/admin"`. Options: `WithGroup`, `WithViewPermission`, `WithManagePermission`, `WithLimit`, `WithStylesheetPath`, `WithPanelPath`, `WithoutDashboard`, `WithAudit`. Handles `nil` or `quiver.ErrNotManaged` drivers with a notice instead of 500s; every mutation is CSRF-checked and audited.
 
 ## Tools
 
@@ -33,7 +34,7 @@ Read when a change touches `github.com/fletchhq/sight`, `sight/richtext`, a reso
 
 ## Docs
 
-- `docs/sight.md`, `docs/richtext.md`, and `docs/plugins.md` in the Sight repo.
+- `docs/sight.md`, `docs/richtext.md`, `docs/plugins.md`, and `docs/quiversight.md` in the Sight repo.
 
 ## Done when
 

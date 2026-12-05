@@ -73,3 +73,7 @@ Sight's CSS custom properties keep the `--admin-*` prefix (for example `--admin-
 The tokens are `--admin-` plus: `accent`, `accent-tint`, `on-accent`, `canvas`, `raised`, `sunken`, `sidebar`, `topbar`, `row`, `control`, `control-border`, `ink`, `ink-2`, `muted`, `hairline`, `hairline-strong`, `focus`, `needle`, `neutral`, `info`, `success`, `warning`, `danger`, `font-sans`, `font-mono`, `radius`, `radius-sm`, `radius-lg`, and `shadow-pop`.
 
 Use `light-dark()` so a plugin follows the light and dark themes. The panel's strict CSP allows stylesheets only from its own origin and forbids inline `style` attributes, so ship CSS as a file. Prefix plugin class names with the plugin ID to avoid clashing with the panel's.
+
+## First-party plugins
+
+- **`github.com/fletchhq/sight/quiversight`** (`PluginID: "quiver"`): manages a Quiver job queue from a Sight panel — dashboard job-count metrics, a jobs inspector with state/queue/kind filters and detail view, queues with pause/resume, and schedules with run-now, all RBAC-gated and audited. See [quiversight.md](quiversight.md).
