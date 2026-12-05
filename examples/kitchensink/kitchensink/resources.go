@@ -366,7 +366,7 @@ func SinkResource(cats *sight.Resource[Category, string], users *sight.Resource[
 			).Help("Two columns by default; BelongsTo shows the value with Change and Clear."),
 			sight.Section[SinkItem]("Stock and price",
 				sight.Number("quantity", sight.Get(func(it *SinkItem) int64 { return it.Quantity })).Col(SinkQuantity).Min(0).Max(10000).Suffix("units").Sortable().
-					Action(restock()).Help("Field.Action: Restock… sits beside the value on the detail page."),
+					Action(restock()).Help("Field.Action: Restock… sits beside the value on the detail page and the edit form."),
 				sight.Number("ratio", sight.Get(func(it *SinkItem) float64 { return it.Ratio })).Col(SinkRatio).Step("0.01").Min(0).HideFromIndex(),
 				sight.Money("price_cents", sight.Get(func(it *SinkItem) int64 { return it.PriceCents }), "USD").Col(SinkPrice).Label("Price").Min(0).Sortable().AuditValues(),
 				sight.Date("due_on", sight.GetNull(func(it *SinkItem) *time.Time { return it.DueOn })).Col(SinkDueOn).Label("Due").Nullable().Sortable().

@@ -45,21 +45,8 @@ func (rt *resRT[T, ID]) detail(ctx context.Context, rawID string, withTrashed bo
 	if trashed {
 		d.Subtitle = strings.TrimPrefix(d.Subtitle+" · In the trash", " · ")
 	}
-	inline := map[string]views.ActionButton{}
-	var inlineOrder []string
-	for _, a := range rt.actions {
-		am := a.actionMeta()
-		if am.mode&modeRow == 0 || !offeredOn(am, trashed) || rt.p.require(ctx, am.perm(m.kind), row) != nil || !a.available(ctx, row) {
-			continue
-		}
-		b := views.ActionButton{Label: am.label, Key: am.key, Resource: m.slug, Row: rt.formatID(id), Destructive: am.destructive}
-		if field, ok := rt.fieldActions[am.key]; ok {
-			inline[field] = b
-			inlineOrder = append(inlineOrder, field)
-			continue
-		}
-		d.Actions = append(d.Actions, b)
-	}
+	inline, inlineOrder, rest := rt.rowActions(ctx, id, row, trashed)
+	d.Actions = rest
 	env := rt.env(true)
 	fields := map[string]views.FormField{}
 	for _, f := range rt.r.fields {
@@ -78,11 +65,7 @@ func (rt *resRT[T, ID]) detail(ctx context.Context, rawID string, withTrashed bo
 		fields[fm.name] = ff
 	}
 	d.Sections, d.Aside = rt.sectioned(fields, false)
-	for _, field := range inlineOrder {
-		if _, shown := fields[field]; !shown {
-			d.Actions = append(d.Actions, inline[field])
-		}
-	}
+	d.Actions = append(d.Actions, unshown(inline, inlineOrder, fields)...)
 	if rt.writer != nil && !trashed {
 		if rt.p.require(ctx, rt.perm("update"), row) == nil {
 			d.EditURL = rt.rowPath(id) + "/edit"
@@ -97,6 +80,38 @@ func (rt *resRT[T, ID]) detail(ctx context.Context, rawID string, withTrashed bo
 		}
 	}
 	return detailResult{data: d, title: d.Title}, nil
+}
+
+// rowActions returns the row actions offered on row: the ones a field
+// carries, by field name in action order, and the rest.
+func (rt *resRT[T, ID]) rowActions(ctx context.Context, id ID, row *T, trashed bool) (inline map[string]views.ActionButton, order []string, rest []views.ActionButton) {
+	inline = map[string]views.ActionButton{}
+	for _, a := range rt.actions {
+		am := a.actionMeta()
+		if am.mode&modeRow == 0 || !offeredOn(am, trashed) || rt.p.require(ctx, am.perm(rt.m.kind), row) != nil || !a.available(ctx, row) {
+			continue
+		}
+		b := views.ActionButton{Label: am.label, Key: am.key, Resource: rt.m.slug, Row: rt.formatID(id), Destructive: am.destructive}
+		if field, ok := rt.fieldActions[am.key]; ok {
+			inline[field] = b
+			order = append(order, field)
+			continue
+		}
+		rest = append(rest, b)
+	}
+	return inline, order, rest
+}
+
+// unshown returns the field actions whose field is not on the page, so
+// they are offered with the page's actions instead.
+func unshown(inline map[string]views.ActionButton, order []string, fields map[string]views.FormField) []views.ActionButton {
+	var out []views.ActionButton
+	for _, field := range order {
+		if _, shown := fields[field]; !shown {
+			out = append(out, inline[field])
+		}
+	}
+	return out
 }
 
 // errStillReferenced means a delete hit a foreign key.

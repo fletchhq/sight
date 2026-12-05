@@ -1,9 +1,10 @@
-<section class="page">
+<section class="page" x-data="adminActions">
   <header class="page-head">
     <div class="page-heading">
       <h1>{v.Data.Title}</h1>
       {if v.Data.Subtitle != ""}<p class="lead">{v.Data.Subtitle}</p>{/if}
     </div>
+    {if len(v.Data.Actions) > 0}<div class="page-actions">{for _, a := range v.Data.Actions key a.Key}<button type="button" class="btn" class:btn-danger={a.Destructive} data-key={a.Key} data-res={a.Resource} data-row={a.Row} x-on:click="openAction">{a.Label}</button>{/for}</div>{/if}
   </header>
   {if v.Data.Error != ""}<div class="alert alert-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-circle-alert"></use></svg><p>{v.Data.Error}</p>{if v.Data.ReloadURL != ""}<a class="btn btn-sm" href={v.Data.ReloadURL}>Reload</a>{/if}</div>{/if}
   <div class="form-scope" x-data="adminForm" x-on:submit.prevent="save" x-on:change="changed" x-on:input="typed">
@@ -20,4 +21,6 @@
   </form>
   </div>
   <RelationManager r={v.R} />
+  <ActionDialog m={v.Modal} />
+  <RunTray runs={v.Runs} />
 </section>

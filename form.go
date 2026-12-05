@@ -34,6 +34,7 @@ type formHandle interface {
 	clearUpload(ctx context.Context, field, key string) error
 	search(ctx context.Context, field, q string) error
 	pick(ctx context.Context, field, id string) error
+	refresh(ctx context.Context) error
 }
 
 type fieldMode int
@@ -514,6 +515,11 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		d.Title, d.SubmitLabel, d.CancelURL = "Edit "+m.singular, "Save changes", rt.rowPath(st.id)
 		d.Subtitle = rt.r.title(st.row)
 	}
+	var inline map[string]views.ActionButton
+	var inlineOrder []string
+	if !st.create {
+		inline, inlineOrder, _ = rt.rowActions(ctx, st.id, st.row, false)
+	}
 	env := rt.env(false)
 	vals := st.values(env)
 	fields := map[string]views.FormField{}
@@ -526,7 +532,7 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		ff := views.FormField{
 			Name: fm.name, ID: "f-" + fm.name, Label: fm.displayLabel(), Help: fm.help, Placeholder: fm.ph,
 			Kind: fm.kind, Required: fm.required, Error: st.errs[fm.name], Note: st.notes[fm.name],
-			Dep: rt.deps[fm.name], Rows: fm.rows, Wide: fm.fullWidth(), Narrow: fm.span == 1,
+			Dep: rt.deps[fm.name], Rows: fm.rows, Wide: fm.fullWidth(), Narrow: fm.span == 1, Action: inline[fm.name],
 		}
 		if mode == modeLocked {
 			ff.ReadOnly = true
@@ -599,7 +605,35 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 		fields[fm.name] = ff
 	}
 	d.Sections, d.Aside = rt.sectioned(fields, true)
+	d.Actions = unshown(inline, inlineOrder, fields)
 	return d
+}
+
+// refresh reloads the record after an action changed it. A field whose
+// draft still matches the record as the form opened it takes the new
+// value; a field the user changed keeps the change.
+func (st *formState[T, ID]) refresh(ctx context.Context) error {
+	if st.create {
+		return nil
+	}
+	rt := st.rt
+	id, row, version, err := rt.findVersioned(ctx, rt.formatID(st.id))
+	if err != nil {
+		return err
+	}
+	env := rt.env(false)
+	for _, f := range rt.r.fields {
+		fm := f.meta()
+		if !fm.onForms || fm.computed {
+			continue
+		}
+		if raw, ok := st.draft[fm.name]; !ok || slices.Equal(raw, f.formRaw(env, st.row)) {
+			st.draft[fm.name] = f.formRaw(env, row)
+		}
+	}
+	st.id, st.row, st.version = id, row, version
+	st.reconcile(ctx, true)
+	return nil
 }
 
 func (st *formState[T, ID]) preview(ctx context.Context, field, text string) (string, bool) {

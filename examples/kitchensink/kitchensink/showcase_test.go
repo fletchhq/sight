@@ -61,6 +61,34 @@ func TestSectionsAndAsideShowcase(t *testing.T) {
 	}
 }
 
+func TestRestockRunsFromTheEditForm(t *testing.T) {
+	e := newEnv(t)
+	c := sighttest.New(t, e.h).As("olive")
+	if q := fieldOf(plain(c.Get("/admin/kitchen_sink/2/edit").Body), "quantity"); !strings.Contains(q, `class="field-action"`) || !strings.Contains(q, `data-key="restock"`) {
+		t.Fatalf("Restock… is not beside the quantity on the edit form:\n%s", q)
+	}
+	l := c.Live("/admin/kitchen_sink/2/edit")
+	f := l.Push("action.open", map[string]any{"key": "restock", "res": "kitchen_sink", "row": "2"})
+	run := runRE.FindString(f.Raw)
+	if f.Err != nil || run == "" {
+		t.Fatalf("Restock… did not open on the edit form: %v %.400s", f.Err, f.Raw)
+	}
+	if f = l.Push("action.run", map[string]any{"run": run, "values": map[string]any{"units": "7"}}); f.Err != nil || !strings.Contains(f.Raw, `:"7"`) {
+		t.Fatalf("the edit form did not show the restocked quantity: %v %.1500s", f.Err, f.Raw)
+	}
+	var qty int64
+	if err := e.db.StdDB().QueryRow(`SELECT quantity FROM sink_items WHERE id = 2`).Scan(&qty); err != nil || qty != 7 {
+		t.Fatalf("quantity after restock = %d, %v", qty, err)
+	}
+	if f := l.Push("form.save", map[string]any{"name": "Restocked", "quantity": "7"}); f.Err != nil || f.Redirect == "" {
+		t.Fatalf("saving after the restock failed: %v %.800s", f.Err, f.Raw)
+	}
+	var name string
+	if err := e.db.StdDB().QueryRow(`SELECT name, quantity FROM sink_items WHERE id = 2`).Scan(&name, &qty); err != nil || name != "Restocked" || qty != 7 {
+		t.Fatalf("item 2 after the save = %q %d, %v", name, qty, err)
+	}
+}
+
 func TestUploadsShowThePickerOrTheFiles(t *testing.T) {
 	c := sighttest.New(t, newEnv(t).h).As("olive")
 	full := plain(c.Get("/admin/kitchen_sink/1/edit").Body)

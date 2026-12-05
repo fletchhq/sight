@@ -810,7 +810,7 @@ func (p *Panel) MountForm(c *live.Ctx, v *views.FormPage) error {
 		}
 		return liveStatus(err)
 	}
-	st := &formSession{h: h}
+	st := &formSession{h: h, res: rt.res, id: rt.id}
 	if rt.id != "" {
 		st.rel = newRelManager(p, rt.res, rt.id, r.URL.Query().Get("tab"), true)
 		st.rel.render(r.Context(), &v.R)
@@ -829,7 +829,10 @@ func (p *Panel) MountForm(c *live.Ctx, v *views.FormPage) error {
 // parent's Inline relation managers.
 type formSession struct {
 	h   formHandle
+	res resourceRT
+	id  string
 	rel *relManager
+	actionHost
 }
 
 // FormEvent handles a Live event from the create or edit form.
@@ -853,6 +856,9 @@ func (p *Panel) FormEvent(c *live.Ctx, v *views.FormPage, name string, payload j
 		st.rel.render(ctx, &v.R)
 		return nil
 	}
+	if strings.HasPrefix(name, "action.") || name == "runs.poll" {
+		return p.formActionEvent(ctx, c, v, st, name, payload)
+	}
 	data, to, err := p.formEvent(ctx, c, st.h, name, payload)
 	if data != nil {
 		v.Data = *data
@@ -861,6 +867,43 @@ func (p *Panel) FormEvent(c *live.Ctx, v *views.FormPage, name string, payload j
 		return err
 	}
 	return c.Redirect(to)
+}
+
+// formActionEvent runs the dialog of an action a field carries on an edit
+// form. When the action changed the record, the form reloads it.
+func (p *Panel) formActionEvent(ctx context.Context, c *live.Ctx, v *views.FormPage, st *formSession, name string, payload json.RawMessage) error {
+	if st.id == "" {
+		return errors.New("sight: unknown event " + name)
+	}
+	in, err := decodeEvent(payload)
+	if err != nil {
+		return err
+	}
+	slug := st.res.info().slug
+	open := func(key, res, _ string) (*actionState, error) {
+		if res != "" && res != slug {
+			return nil, ErrNotFound
+		}
+		return st.res.openAction(ctx, key, actionTarget{row: st.id})
+	}
+	reload := func(*live.Ctx) error {
+		if err := st.h.refresh(ctx); err != nil {
+			if isNotFound(err) {
+				return c.Redirect(p.prefix + "/" + slug)
+			}
+			return err
+		}
+		v.Data = st.h.data(ctx)
+		return nil
+	}
+	_, changed, err := p.handleAction(ctx, c, &st.actionHost, name, in, open, reload)
+	if changed {
+		if rerr := reload(c); rerr != nil {
+			return rerr
+		}
+	}
+	v.Modal, v.Runs = st.modal(ctx), st.tray.items()
+	return err
 }
 
 // formEvent runs one form event on h: it returns the form to show when it

@@ -42,6 +42,13 @@
     return out;
   }
 
+  // openAction is the click handler of a button that opens an action's
+  // dialog; Alpine calls it with the component as this.
+  function openAction(e) {
+    var b = e.currentTarget;
+    this.$fletch.push("action.open", { key: b.getAttribute("data-key"), res: b.getAttribute("data-res") || "", row: b.getAttribute("data-row") || "" });
+  }
+
   function controlChanged(el) {
     if (el.type === "hidden") return false;
     if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
@@ -148,6 +155,11 @@
       };
     });
 
+    // adminActions opens an action's dialog from an edit form.
+    Alpine.data("adminActions", function () {
+      return { openAction: openAction };
+    });
+
     // adminIndex drives an index table, or a relation manager when its root
     // says data-ev="rel": every event goes to "<ev>.<name>".
     Alpine.data("adminIndex", function () {
@@ -239,10 +251,7 @@
         clearSelection: function () {
           this.$fletch.push("index.clearSelection", {});
         },
-        openAction: function (e) {
-          var b = e.currentTarget;
-          this.$fletch.push("action.open", { key: b.getAttribute("data-key"), res: b.getAttribute("data-res") || "", row: b.getAttribute("data-row") || "" });
-        },
+        openAction: openAction,
         detach: function (e) {
           this.$fletch.push("rel.detach", { id: e.currentTarget.getAttribute("data-id") });
         },

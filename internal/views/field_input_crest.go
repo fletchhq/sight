@@ -321,6 +321,16 @@ var crestTplFieldInput23 = slot.Template{
 }
 
 var crestTplFieldInput24 = slot.Template{
+	Fingerprint: "2ad03160ba590ed5",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.Component},
+	Names: []string{""},
+}
+
+var crestTplFieldInput25 = slot.Template{
 	Fingerprint: "3f1a09c47b8dd40c",
 	Statics: []string{
 		"<p class=\"help\"><!--f0-->",
@@ -330,7 +340,7 @@ var crestTplFieldInput24 = slot.Template{
 	Names: []string{""},
 }
 
-var crestTplFieldInput25 = slot.Template{
+var crestTplFieldInput26 = slot.Template{
 	Fingerprint: "8ffd102fed64de74",
 	Statics: []string{
 		"<p class=\"note\"><!--f0-->",
@@ -340,7 +350,7 @@ var crestTplFieldInput25 = slot.Template{
 	Names: []string{""},
 }
 
-var crestTplFieldInput26 = slot.Template{
+var crestTplFieldInput27 = slot.Template{
 	Fingerprint: "9decb8ef6cbd4384",
 	Statics: []string{
 		"<p class=\"error\" data-fa=\"0:id\"",
@@ -351,8 +361,8 @@ var crestTplFieldInput26 = slot.Template{
 	Names: []string{"id", ""},
 }
 
-var crestTplFieldInput27 = slot.Template{
-	Fingerprint: "e7727e912b38efa8",
+var crestTplFieldInput28 = slot.Template{
+	Fingerprint: "ebcb55c7c60cd89b",
 	Statics: []string{
 		"\n  <label class=\"label\" data-fa=\"0:for\"",
 		"><!--f1-->",
@@ -361,14 +371,15 @@ var crestTplFieldInput27 = slot.Template{
 		"<!--/f3-->\n  <!--f4-->",
 		"<!--/f4-->\n  <!--f5-->",
 		"<!--/f5-->\n  <!--f6-->",
-		"<!--/f6-->\n  ",
+		"<!--/f6-->\n  <!--f7-->",
+		"<!--/f7-->\n  ",
 	},
-	Kinds: []slot.SlotKind{slot.Attr, slot.Text, slot.Block, slot.Block, slot.Block, slot.Block, slot.Block},
-	Names: []string{"for", "", "", "", "", "", ""},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Text, slot.Block, slot.Block, slot.Block, slot.Block, slot.Block, slot.Block},
+	Names: []string{"for", "", "", "", "", "", "", ""},
 }
 
-var crestTplFieldInput28 = slot.Template{
-	Fingerprint: "df2f0975c4be8bea",
+var crestTplFieldInput29 = slot.Template{
+	Fingerprint: "552ac5eca4a3f99f",
 	Statics: []string{
 		"<div data-fa=\"0:class 1:data-field 2:data-dep\"",
 		"",
@@ -383,7 +394,7 @@ var crestTplFieldInput28 = slot.Template{
 func (f FieldInput) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
 	crestCW.Raw("<div")
-	crestCW.Attr("class", crest.ClassList("", crest.Stringify("field k-"+f.F.Kind), crest.ClassIf(f.F.Wide, "field-span-full"), crest.ClassIf(f.F.Narrow, "field-span-1"), crest.ClassIf(f.F.Error != "", "has-error")))
+	crestCW.Attr("class", crest.ClassList("", crest.Stringify("field k-"+f.F.Kind), crest.ClassIf(f.F.Wide, "field-span-full"), crest.ClassIf(f.F.Narrow, "field-span-1"), crest.ClassIf(f.F.Error != "", "has-error"), crest.ClassIf(f.F.Action.Key != "" && !f.F.ReadOnly, "has-action")))
 	crestCW.Attr("data-field", f.F.Name)
 	crestCW.Attr("data-dep", f.F.Dep)
 	crestCW.Raw(">\n  ")
@@ -575,6 +586,10 @@ func (f FieldInput) Render(ctx context.Context, crestW io.Writer) error {
 			crestCW.Raw(">\n  ")
 		}
 		crestCW.Raw("\n  ")
+		if f.F.Action.Key != "" {
+			crestCW.Component(ctx, &FieldActionButton{A: f.F.Action})
+		}
+		crestCW.Raw("\n  ")
 		if f.F.Help != "" {
 			crestCW.Raw("<p class=\"help\">")
 			crestCW.Text(f.F.Help)
@@ -608,7 +623,7 @@ func (f FieldInput) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 	crestP0 := crestTrack.Prefix()
 	_ = crestP0
 	if crestTrack.Dirty("F") {
-		crestD0[0] = crest.AttrValue(crest.ClassList("", crest.Stringify("field k-"+f.F.Kind), crest.ClassIf(f.F.Wide, "field-span-full"), crest.ClassIf(f.F.Narrow, "field-span-1"), crest.ClassIf(f.F.Error != "", "has-error")))
+		crestD0[0] = crest.AttrValue(crest.ClassList("", crest.Stringify("field k-"+f.F.Kind), crest.ClassIf(f.F.Wide, "field-span-full"), crest.ClassIf(f.F.Narrow, "field-span-1"), crest.ClassIf(f.F.Error != "", "has-error"), crest.ClassIf(f.F.Action.Key != "" && !f.F.ReadOnly, "has-action")))
 	}
 	if crestTrack.Dirty("F") {
 		crestD0[1] = crest.AttrValue(f.F.Name)
@@ -882,32 +897,49 @@ func (f FieldInput) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestD1[3] = &slot.Rendered{Template: crestTplFieldInput23, Dynamic: crestD2}
 			}
 			crestD1[4] = nil
-			if f.F.Help != "" {
+			if f.F.Action.Key != "" {
 				crestD2 := map[int]any{}
 				crestP2 := crestP1 + "4."
 				_ = crestP2
-				crestD2[0] = crest.Stringify(f.F.Help)
+				{
+					crestC := slot.RenderComponent(crestTrack, crestP2+"0.", &FieldActionButton{A: f.F.Action})
+					if crestC != nil {
+						for k, v := range crestC.Handlers {
+							crestH[k] = v
+						}
+						crestC.Handlers = nil
+					}
+					crestD2[0] = crestC
+				}
 				crestD1[4] = &slot.Rendered{Template: crestTplFieldInput24, Dynamic: crestD2}
 			}
 			crestD1[5] = nil
-			if f.F.Note != "" {
+			if f.F.Help != "" {
 				crestD2 := map[int]any{}
 				crestP2 := crestP1 + "5."
 				_ = crestP2
-				crestD2[0] = crest.Stringify(f.F.Note)
+				crestD2[0] = crest.Stringify(f.F.Help)
 				crestD1[5] = &slot.Rendered{Template: crestTplFieldInput25, Dynamic: crestD2}
 			}
 			crestD1[6] = nil
-			if f.F.Error != "" {
+			if f.F.Note != "" {
 				crestD2 := map[int]any{}
 				crestP2 := crestP1 + "6."
 				_ = crestP2
-				crestD2[0] = crest.AttrValue(f.F.ID + "-err")
-				crestD2[1] = crest.Stringify(f.F.Error)
+				crestD2[0] = crest.Stringify(f.F.Note)
 				crestD1[6] = &slot.Rendered{Template: crestTplFieldInput26, Dynamic: crestD2}
 			}
-			crestD0[3] = &slot.Rendered{Template: crestTplFieldInput27, Dynamic: crestD1}
+			crestD1[7] = nil
+			if f.F.Error != "" {
+				crestD2 := map[int]any{}
+				crestP2 := crestP1 + "7."
+				_ = crestP2
+				crestD2[0] = crest.AttrValue(f.F.ID + "-err")
+				crestD2[1] = crest.Stringify(f.F.Error)
+				crestD1[7] = &slot.Rendered{Template: crestTplFieldInput27, Dynamic: crestD2}
+			}
+			crestD0[3] = &slot.Rendered{Template: crestTplFieldInput28, Dynamic: crestD1}
 		}
 	}
-	return slot.Rendered{Template: crestTplFieldInput28, Dynamic: crestD0, Signals: nil, Handlers: crestH}
+	return slot.Rendered{Template: crestTplFieldInput29, Dynamic: crestD0, Signals: nil, Handlers: crestH}
 }

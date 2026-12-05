@@ -295,6 +295,10 @@ select { appearance: none; padding-right: 34px; }
 .field-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--admin-hairline-strong); border-radius: var(--admin-radius-sm); background: var(--admin-raised); color: var(--admin-ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .field-action:hover { background: var(--admin-sunken); color: var(--admin-ink); }
 .field-action .icon { width: 13px; height: 13px; }
+.field.has-action { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.field.has-action > * { grid-column: 1 / -1; }
+.field.has-action > :has(+ .field-action) { grid-column: 1; }
+.field.has-action > .field-action { grid-column: 2; align-self: center; height: var(--admin-control); }
 .check-row { display: flex; align-items: center; gap: 9px; min-height: var(--admin-control); cursor: pointer; }
 .check-row input[type="checkbox"] { margin: 0; flex: none; }
 .check-row .input-boolean { width: 16px; height: 16px; accent-color: var(--admin-accent); }

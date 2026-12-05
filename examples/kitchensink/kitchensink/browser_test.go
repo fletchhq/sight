@@ -102,6 +102,36 @@ func TestKitchenSinkInBrowser(t *testing.T) {
 		p.noProblems()
 	})
 
+	t.Run("field-action-on-edit-form", func(t *testing.T) {
+		p.t = t
+		open("/admin/kitchen_sink/2/edit")
+		btn := `[data-field="quantity"] .field-action`
+		input := `[data-field="quantity"] input[name="quantity"]`
+		modal := shown(`.modal-backdrop`)
+		p.eval(`(() => { document.querySelector(` + jsq(btn) + `).scrollIntoView({block: "center"}); return "" })()`)
+		beside := `(() => { const b = document.querySelector(` + jsq(btn) + `).getBoundingClientRect(), i = document.querySelector(` + jsq(input) + `).closest(".affix").getBoundingClientRect(); return String(b.left >= i.right && b.top < i.bottom && b.bottom > i.top) })()`
+		if got := p.eval(beside); got != "true" {
+			t.Fatalf("Restock… is not beside the quantity input")
+		}
+		p.click(btn)
+		p.waitFor("restock dialog open", modal, "true")
+		if got := p.eval(`String(!!document.querySelector(".modal-backdrop").closest("form, .form-scope"))`); got != "false" {
+			t.Fatal("the action dialog is inside the edit form")
+		}
+		p.waitFor("focus in the dialog", `document.activeElement.name`, "units")
+		p.key("Escape")
+		p.waitFor("closed by Escape", modal, "false")
+		p.click(btn)
+		p.waitFor("restock dialog reopened", modal, "true")
+		p.waitFor("focus in the dialog", `document.activeElement.name`, "units")
+		p.call("Input.insertText", map[string]any{"text": "4"})
+		p.click(`.modal-foot button[type=submit]`)
+		p.waitFor("dialog closed after the run", modal, "false")
+		p.waitFor("quantity follows the restock", `document.querySelector(`+jsq(input)+`).value`, "4")
+		p.waitFor("form not dirty", `String(!!document.querySelector(".dirty-note") && getComputedStyle(document.querySelector(".dirty-note")).display !== "none")`, "false")
+		p.noProblems()
+	})
+
 	t.Run("upload-fields-are-grid", func(t *testing.T) {
 		p.t = t
 		open("/admin/kitchen_sink/1/edit")

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/fletchhq/sight"
 )
@@ -22,11 +23,33 @@ func (r reasonRepo) Update(ctx context.Context, id int64, ch sight.Changes) erro
 	return r.widgetRepo.Update(ctx, id, ch)
 }
 
-func setBank() *sight.ActionBuilder[widget, int64, struct{}] {
+func setBank(s *store) *sight.ActionBuilder[widget, int64, struct{}] {
 	return sight.Action[widget, int64, struct{}]("set_bank", "Set bank…").
-		Run(func(context.Context, []*widget, struct{}, sight.RunInfo) (sight.Result, error) {
+		Run(func(_ context.Context, rows []*widget, _ struct{}, _ sight.RunInfo) (sight.Result, error) {
+			s.mu.Lock()
+			wd := s.widgets[rows[0].ID]
+			wd.Variant = "bank-9"
+			s.widgets[rows[0].ID] = wd
+			s.mu.Unlock()
 			return sight.Toast("Bank set."), nil
 		})
+}
+
+func reprice(s *store) *sight.ActionBuilder[widget, int64, struct{}] {
+	return sight.Action[widget, int64, struct{}]("reprice", "Reprice…").
+		Run(func(_ context.Context, rows []*widget, _ struct{}, _ sight.RunInfo) (sight.Result, error) {
+			s.mu.Lock()
+			wd := s.widgets[rows[0].ID]
+			wd.PriceCents = 999
+			s.widgets[rows[0].ID] = wd
+			s.mu.Unlock()
+			return sight.Toast("Repriced."), nil
+		})
+}
+
+func reveal() *sight.ActionBuilder[widget, int64, struct{}] {
+	return sight.Action[widget, int64, struct{}]("reveal", "Reveal…").
+		Run(func(context.Context, []*widget, struct{}, sight.RunInfo) (sight.Result, error) { return nil, nil })
 }
 
 func layoutWorld(t *testing.T, reasons *[]string) *world {
@@ -39,18 +62,18 @@ func layoutWorld(t *testing.T, reasons *[]string) *world {
 			Fields(sight.Text("name", get(func(w *widget) string { return w.Name })).Required()).
 			Sections(
 				sight.Section[widget]("Pricing",
-					sight.Money("price_cents", sight.Get(func(w *widget) int64 { return w.PriceCents }), "USD"),
+					sight.Money("price_cents", sight.Get(func(w *widget) int64 { return w.PriceCents }), "USD").Action(reprice(s)),
 					sight.Text("sku", get(func(w *widget) string { return w.SKU })).Span(2),
 					sight.Textarea("notes", get(func(w *widget) string { return w.Notes })).Span(1),
 				).Help("What the widget costs."),
 				sight.Section[widget]("Payout",
-					sight.Text("variant", get(func(w *widget) string { return w.Variant })).ReadOnly().Action(setBank()),
+					sight.Text("variant", get(func(w *widget) string { return w.Variant })).ReadOnly().Action(setBank(s)),
 					sight.Text[widget]("reason", nil).WriteOnly().Help("Saved with the change, never shown."),
 				).Columns(1),
 				sight.Section[widget]("Status",
 					sight.Text("kind", get(func(w *widget) string { return w.Kind })).ReadOnly(),
 					sight.Text("extra", get(func(w *widget) string { return w.Extra })).ReadOnly(),
-					sight.Text("secret", get(func(w *widget) string { return w.Extra })).Label("Hidden extra").ReadOnly().HideWhenEmpty(),
+					sight.Text("secret", get(func(w *widget) string { return w.Extra })).Label("Hidden extra").ReadOnly().HideWhenEmpty().Action(reveal()),
 				).Aside(),
 			)}
 	})
@@ -175,6 +198,75 @@ func TestFieldActionSitsBesideItsValue(t *testing.T) {
 	}
 	if idx := ada.Get("/admin/widgets").Body; !strings.Contains(idx, `data-key="set_bank"`) {
 		t.Error("the field action was not added to the resource's row actions")
+	}
+}
+
+func TestFieldActionRunsFromTheEditForm(t *testing.T) {
+	w := layoutWorld(t, new([]string))
+	ada := w.c.As("ada")
+	body := plain(ada.Get("/admin/widgets/1/edit").Body)
+	variant := regexp.MustCompile(`(?s)data-field="variant">.*?</div>\s*</div>`).FindString(body)
+	if !regexp.MustCompile(`<button class="field-action" type="button" x-on:click="openAction" data-key="set_bank" data-res="widgets" data-row="1">`).MatchString(variant) {
+		t.Fatalf("the read-only variant field does not carry its action on the edit form:\n%s", variant)
+	}
+	price := regexp.MustCompile(`(?s)<div class="[^"]*has-action[^"]*" data-field="price_cents">.*?</button>`).FindString(body)
+	if !strings.Contains(price, `data-key="reprice"`) {
+		t.Fatalf("the editable price field does not carry its action beside its input:\n%.3000s", body)
+	}
+	head := body[strings.Index(body, `<header class="page-head">`):]
+	head = head[:strings.Index(head, `</header>`)]
+	if !strings.Contains(head, `data-key="reveal"`) || strings.Contains(head, "set_bank") || strings.Contains(head, "reprice") {
+		t.Errorf("the page head should offer only the action of the hidden field:\n%s", head)
+	}
+	if !strings.Contains(body, `<section class="page" x-data="adminActions">`) {
+		t.Error("the edit form has no scope for openAction")
+	}
+	if strings.Contains(body, "style=") {
+		t.Error("the edit form renders a style attribute")
+	}
+	if create := plain(ada.Get("/admin/widgets/new").Body); strings.Contains(create, "field-action") || strings.Contains(create, `data-key="reveal"`) {
+		t.Error("the create form offers row actions")
+	}
+
+	l := ada.Live("/admin/widgets/1/edit")
+	l.Push("form.change", map[string]any{"name": "Anchor", "price_cents": "20.00"})
+	f := l.Push("action.open", map[string]any{"key": "set_bank", "res": "widgets", "row": "1"})
+	if f.Err != nil || !strings.Contains(f.Raw, "action-title") {
+		t.Fatalf("the field action did not open on the edit form: %+v %.400s", f.Err, f.Raw)
+	}
+	dialog := plain(f.Raw)
+	if i := strings.Index(dialog, `class="modal-backdrop"`); i >= 0 && strings.Count(dialog[i:], "<form") != 1 {
+		t.Errorf("the action dialog nests forms: %.1500s", dialog[i:])
+	}
+	f = l.Push("action.run", map[string]any{"run": runOf(t, f)})
+	if f.Err != nil || !strings.Contains(f.Raw, "bank-9") {
+		t.Fatalf("the edit form did not show the record the action changed: %+v %.1500s", f.Err, f.Raw)
+	}
+	if raw, ok := l.AwaitEvent("admin:toast", 5*time.Second); !ok || !strings.Contains(string(raw), "Bank set.") {
+		t.Errorf("toast = %s", raw)
+	}
+	f = l.Push("action.open", map[string]any{"key": "reprice", "res": "widgets", "row": "1"})
+	f = l.Push("action.run", map[string]any{"run": runOf(t, f)})
+	if f.Err != nil || strings.Contains(f.Raw, "9.99") {
+		t.Errorf("an action replaced a price the user had changed: %+v %.1500s", f.Err, f.Raw)
+	}
+	if f := l.Push("form.save", map[string]any{"name": "Anchor", "price_cents": "20.00", "sku": "ANC-1", "notes": ""}); f.Err != nil || f.Redirect == "" {
+		t.Fatalf("saving after a field action failed: %+v %.800s", f.Err, f.Raw)
+	}
+	w.store.mu.Lock()
+	got := w.store.widgets[1]
+	w.store.mu.Unlock()
+	if got.Variant != "bank-9" || got.PriceCents != 2000 {
+		t.Errorf("after the action and the save, widget = %+v", got)
+	}
+
+	l = ada.Live("/admin/widgets/1/edit")
+	f = l.Push("action.open", map[string]any{"key": "reprice", "res": "widgets", "row": "1"})
+	if f = l.Push("action.run", map[string]any{"run": runOf(t, f)}); !strings.Contains(f.Raw, "9.99") {
+		t.Errorf("an untouched price did not follow the action: %.1500s", f.Raw)
+	}
+	if f := l.Push("action.open", map[string]any{"key": "set_bank", "res": "orders"}); f.Err == nil && strings.Contains(f.Raw, "action-title") {
+		t.Error("the edit form opened another resource's action")
 	}
 }
 

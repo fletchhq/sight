@@ -115,7 +115,8 @@ func adjust(cats *sight.Resource[Category, string]) sight.ActionDef[SinkItem, in
 type RestockInput struct{ Units int64 }
 
 // restock is a row action shown beside the quantity field on the detail
-// page, through Field.Action, instead of in the page's action bar.
+// page and the edit form, through Field.Action, instead of in the page's
+// action bar.
 func restock() sight.ActionDef[SinkItem, int64] {
 	return sight.Action[SinkItem, int64, RestockInput]("restock", "Restock…").Row().
 		Form(sight.InNumber("units", func(in *RestockInput) *int64 { return &in.Units }).Label("Units to add").Required().Min(1).Max(1000)).

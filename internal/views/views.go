@@ -354,12 +354,15 @@ type FormBackend interface {
 	FormEvent(c *live.Ctx, v *FormPage, name string, payload json.RawMessage) error
 }
 
-// FormPage is the Live create or edit form of one resource.
+// FormPage is the Live create or edit form of one resource, with an edit
+// form's action dialog and run tray.
 type FormPage struct {
 	Backend FormBackend
 	State   any
 	Data    FormData
 	R       RelationView
+	Modal   ActionModal
+	Runs    []RunItem
 }
 
 // FormData is what the form shows.
@@ -372,6 +375,8 @@ type FormData struct {
 	ReloadURL       string
 	Sections        []FormSection
 	Aside           []FormSection
+	// Actions are the field actions whose field is not on the form.
+	Actions []ActionButton
 }
 
 // Field returns the field called name, or nil.
