@@ -9,14 +9,15 @@ import (
 )
 
 // Roles are the panel's roles: owner sees everything; viewer can list and
-// read but not change anything, see the secret field, or run actions.
+// read but not change anything, see the secret field, run actions, or
+// manage jobs.
 var Roles = []rbac.Role{
 	{Name: "owner", Permissions: []rbac.Permission{"*"}},
 	{Name: "viewer", Permissions: []rbac.Permission{
 		"admin:access", "components:view",
 		"sink:list", "sink:view", "note:list", "note:view", "article:list", "article:view", "tag:list", "tag:view",
 		"user:list", "user:view", "order:list", "order:view", "product:list", "product:view",
-		"category:list", "category:view", "activity:list", "activity:view",
+		"category:list", "category:view", "activity:list", "activity:view", "quiver:view",
 	}},
 }
 

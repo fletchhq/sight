@@ -10,8 +10,10 @@ import (
 	"github.com/fletchhq/fletch/auth/rbac"
 	"github.com/fletchhq/fletch/images"
 	"github.com/fletchhq/fletch/nock/sqlite"
+	"github.com/fletchhq/fletch/quiver"
 	"github.com/fletchhq/fletch/storage"
 	"github.com/fletchhq/sight"
+	"github.com/fletchhq/sight/quiversight"
 )
 
 // Config is what NewApp needs besides the database.
@@ -24,7 +26,8 @@ type Config struct {
 }
 
 // NewApp migrates and seeds db, then returns a Fletch app with the panel
-// mounted at /admin, uploads in memory, and the reindex worker registered.
+// mounted at /admin, uploads in memory, the reindex worker registered, and
+// the Jobs pages over a seeded demo queue.
 func NewApp(ctx context.Context, db *sqlite.DB, cfg Config) (*fletch.App, error) {
 	if err := Migrate(ctx, db.StdDB()); err != nil {
 		return nil, err
@@ -32,7 +35,11 @@ func NewApp(ctx context.Context, db *sqlite.DB, cfg Config) (*fletch.App, error)
 	if err := Seed(ctx, db, time.Now()); err != nil {
 		return nil, err
 	}
-	panel, err := NewPanel(db.StdDB(), sight.WithSubject(cfg.Subject))
+	jobs, err := DemoJobs(ctx, time.Now())
+	if err != nil {
+		return nil, err
+	}
+	panel, err := NewPanel(db.StdDB(), sight.WithSubject(cfg.Subject), sight.WithPlugins(quiversight.Plugin(jobs.(quiver.Manager))))
 	if err != nil {
 		return nil, err
 	}
@@ -50,6 +57,7 @@ func NewApp(ctx context.Context, db *sqlite.DB, cfg Config) (*fletch.App, error)
 	app.Use(append(cfg.Middleware, csrf)...)
 	app.Router().Mount(MediaBase, MediaHandler(store))
 	app.Router().Handle(http.MethodGet, ContentCSSPath, http.HandlerFunc(ServeContentCSS))
+	app.Router().Handle(http.MethodGet, quiversight.StylesheetPath, quiversight.StylesheetHandler())
 	if err := fletch.MountAdmin(app, panel); err != nil {
 		return nil, err
 	}
