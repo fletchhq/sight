@@ -10,6 +10,7 @@ import (
 	"maps"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/fletchhq/fletch/audit"
@@ -30,7 +31,7 @@ type formHandle interface {
 	authorize(ctx context.Context, event string) error
 	beginUpload(ctx context.Context, field, mt string, size int64) (uploadStart, error)
 	finishUpload(ctx context.Context, field, token string) error
-	clearUpload(ctx context.Context, field string) error
+	clearUpload(ctx context.Context, field, key string) error
 	search(ctx context.Context, field, q string) error
 	pick(ctx context.Context, field, id string) error
 }
@@ -59,8 +60,10 @@ type formState[T any, ID comparable] struct {
 	formErr  string
 	reload   string
 	parent   *formParent
-	tokens   map[string]string
-	combos   map[string]views.Combo
+	// tokens holds the upload token of each key uploaded on this form and
+	// not saved yet, for its preview.
+	tokens map[string]string
+	combos map[string]views.Combo
 }
 
 func (rt *resRT[T, ID]) openForm(ctx context.Context, rawID string, parent *formParent) (formHandle, error) {
@@ -430,19 +433,31 @@ func (st *formState[T, ID]) save(ctx context.Context, payload map[string][]strin
 	return rt.rowPath(id) + "?n=" + notice, nil
 }
 
-// uploadChanges lists the upload keys a save keeps and the ones it replaces.
+// uploadChanges lists the upload keys a save keeps that the row did not
+// have, and the row's keys it drops.
 func (st *formState[T, ID]) uploadChanges(ch Changes) (kept []uploadRef, replaced []string) {
 	for _, name := range ch.Names() {
 		f := st.rt.byName[name]
 		if f.meta().upload == nil {
 			continue
 		}
-		if cv := ch.vals[name]; !cv.null && cv.v.(string) != "" {
-			kept = append(kept, uploadRef{field: name, key: cv.v.(string)})
+		var next, prev []string
+		if cv := ch.vals[name]; !cv.null {
+			next = uploadKeys(cv.v)
 		}
 		if st.row != nil {
-			if ov, ok := f.rowValue(st.row); ok && ov.(string) != "" {
-				replaced = append(replaced, ov.(string))
+			if ov, ok := f.rowValue(st.row); ok {
+				prev = uploadKeys(ov)
+			}
+		}
+		for _, k := range next {
+			if !slices.Contains(prev, k) {
+				kept = append(kept, uploadRef{field: name, key: k})
+			}
+		}
+		for _, k := range prev {
+			if !slices.Contains(next, k) {
+				replaced = append(replaced, k)
 			}
 		}
 	}
@@ -458,8 +473,11 @@ func (st *formState[T, ID]) mapSaveError(ctx context.Context, err error) {
 		st.formErr = "An uploaded file expired before it was saved. Upload it again."
 		for _, name := range uploadFields(err) {
 			st.errs[name] = "Upload this file again."
-			delete(st.tokens, name)
-			st.draft[name] = nil
+			st.draft[name] = slices.DeleteFunc(st.draft[name], func(k string) bool {
+				_, pending := st.tokens[k]
+				delete(st.tokens, k)
+				return pending
+			})
 		}
 	case errors.Is(err, ErrConflict):
 		st.formErr = "This " + noun + " was changed by someone else after you opened it. Your edits were not saved; reload to see the latest version."
@@ -575,8 +593,8 @@ func (st *formState[T, ID]) data(ctx context.Context) views.FormData {
 					}
 				}
 			}
-		case kindFile, kindImage:
-			ff.Upload = st.uploadBox(ctx, f, ff.Value)
+		case kindFile, kindImage, kindFiles, kindImages:
+			ff.Upload = st.uploadBox(f, raw)
 		}
 		fields[fm.name] = ff
 	}
@@ -605,22 +623,48 @@ func (rt *resRT[T, ID]) targetListable(ctx context.Context, fm *fieldMeta) bool 
 	return err == nil && rt.p.can(ctx, rbac.Permission(trt.info().kind+":list"))
 }
 
-func (st *formState[T, ID]) uploadBox(ctx context.Context, f FieldDef[T], key string) views.UploadBox {
+func (st *formState[T, ID]) uploadBox(f FieldDef[T], keys []string) views.UploadBox {
 	fm := f.meta()
-	if key == "" {
-		return uploadBox(fm, "", "")
-	}
-	preview := ""
-	if tok, ok := st.tokens[fm.name]; ok {
-		preview = st.rt.p.prefix + "/_upload/" + tok
-	} else if st.row != nil {
-		env := st.rt.env(true)
-		preview = env.fileURL(st.row, fm.name)
-		if fm.kind == kindImage && env.thumbs {
-			preview += "?thumb=1"
+	env := st.rt.env(true)
+	var saved []string
+	if st.row != nil {
+		if v, ok := f.rowValue(st.row); ok {
+			saved = uploadKeys(v)
 		}
 	}
-	return uploadBox(fm, path.Base(key), preview)
+	// preview is where the form shows key: its upload while it is
+	// pending, else the saved file.
+	preview := func(key string) string {
+		if tok, ok := st.tokens[key]; ok {
+			return st.rt.p.prefix + "/_upload/" + tok
+		}
+		i := slices.Index(saved, key)
+		if i < 0 {
+			return ""
+		}
+		u := env.fileURL(st.row, fm.name)
+		if fm.multiple {
+			u += "/" + strconv.Itoa(i)
+		}
+		if isImageKind(fm.kind) && env.thumbs {
+			u += "?thumb=1"
+		}
+		return u
+	}
+	if !fm.multiple {
+		key := first(keys)
+		if key == "" {
+			return uploadBox(fm, "", "")
+		}
+		return uploadBox(fm, path.Base(key), preview(key))
+	}
+	b := uploadBox(fm, "", "")
+	for _, k := range keys {
+		b.Items = append(b.Items, views.UploadItem{Key: k, Name: path.Base(k), Preview: preview(k)})
+	}
+	b.Full = len(keys) >= fm.upload.MaxFiles
+	b.Count = strconv.Itoa(len(keys)) + " of " + strconv.Itoa(fm.upload.MaxFiles)
+	return b
 }
 
 // editable returns the field name when the subject may edit it on this
@@ -638,6 +682,9 @@ func (st *formState[T, ID]) beginUpload(ctx context.Context, field, mt string, s
 	if !ok || f.meta().upload == nil {
 		return uploadStart{}, errRejectedField
 	}
+	if fm := f.meta(); fm.multiple && len(st.draft[field]) >= fm.upload.MaxFiles {
+		return uploadStart{}, FieldError(field, "can hold at most "+strconv.Itoa(fm.upload.MaxFiles)+" files")
+	}
 	return st.rt.p.beginUpload(ctx, st.rt.m.slug, f.meta(), field, mt, size)
 }
 
@@ -650,18 +697,31 @@ func (st *formState[T, ID]) finishUpload(ctx context.Context, field, token strin
 	if err != nil {
 		return err
 	}
-	st.draft[field], st.tokens[field] = []string{key}, token
+	if f.meta().multiple {
+		if len(st.draft[field]) >= f.meta().upload.MaxFiles {
+			return FieldError(field, "can hold at most "+strconv.Itoa(f.meta().upload.MaxFiles)+" files")
+		}
+		st.draft[field] = append(slices.Clone(st.draft[field]), key)
+	} else {
+		st.draft[field] = []string{key}
+	}
+	st.tokens[key] = token
 	delete(st.errs, field)
 	return nil
 }
 
-func (st *formState[T, ID]) clearUpload(ctx context.Context, field string) error {
+// clearUpload removes key from a Files or Images field, or the file of a
+// File or Image field, whatever key names.
+func (st *formState[T, ID]) clearUpload(ctx context.Context, field, key string) error {
 	f, ok := st.editable(ctx, field)
 	if !ok || f.meta().upload == nil {
 		return errRejectedField
 	}
-	st.draft[field] = nil
-	delete(st.tokens, field)
+	if !f.meta().multiple {
+		key = first(st.draft[field])
+	}
+	st.draft[field] = slices.DeleteFunc(slices.Clone(st.draft[field]), func(k string) bool { return k == key })
+	delete(st.tokens, key)
 	return nil
 }
 

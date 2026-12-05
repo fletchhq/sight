@@ -547,7 +547,7 @@ func (f FieldInput) Render(ctx context.Context, crestW io.Writer) error {
 			crestCW.Raw(">\n  ")
 			crestCW.Component(ctx, &BelongsOne{C: f.F.Combo, ID: f.F.ID})
 			crestCW.Raw("\n  ")
-		} else if f.F.Kind == "file" || f.F.Kind == "image" {
+		} else if f.F.Kind == "file" || f.F.Kind == "image" || f.F.Kind == "files" || f.F.Kind == "images" {
 			crestCW.Raw("\n  ")
 			crestCW.Component(ctx, &DropZone{F: f.F})
 			crestCW.Raw("\n  ")
@@ -837,7 +837,7 @@ func (f FieldInput) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 					crestD2[2] = crestC
 				}
 				crestD1[3] = &slot.Rendered{Template: crestTplFieldInput19, Dynamic: crestD2}
-			} else if f.F.Kind == "file" || f.F.Kind == "image" {
+			} else if f.F.Kind == "file" || f.F.Kind == "image" || f.F.Kind == "files" || f.F.Kind == "images" {
 				crestD2 := map[int]any{}
 				crestP2 := crestP1 + "3."
 				_ = crestP2

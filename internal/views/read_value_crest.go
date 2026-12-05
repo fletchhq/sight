@@ -24,6 +24,100 @@ var crestTplReadValue0 = slot.Template{
 }
 
 var crestTplReadValue1 = slot.Template{
+	Fingerprint: "39143c499861bb98",
+	Statics: []string{
+		"<img class=\"dz-thumb\" alt=\"\" width=\"48\" height=\"48\" data-fa=\"0:src\"",
+		">",
+	},
+	Kinds: []slot.SlotKind{slot.Attr},
+	Names: []string{"src"},
+}
+
+var crestTplReadValue2 = slot.Template{
+	Fingerprint: "a85771b0da33630b",
+	Statics: []string{
+		"<span class=\"dz-file\" aria-hidden=\"true\"><svg class=\"icon\"><use href=\"#i-file-text\"></use></svg></span>",
+	},
+	Kinds: []slot.SlotKind{},
+	Names: []string{},
+}
+
+var crestTplReadValue3 = slot.Template{
+	Fingerprint: "97a6c8b6468b11cb",
+	Statics: []string{
+		"<span class=\"dz-actions\"><a class=\"btn btn-sm dz-open\" target=\"_blank\" rel=\"noopener\" data-fa=\"0:href\"",
+		">Open</a></span>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr},
+	Names: []string{"href"},
+}
+
+var crestTplReadValue4 = slot.Template{
+	Fingerprint: "02631fddfbc2998e",
+	Statics: []string{
+		"<div class=\"dz-current\"><!--f0-->",
+		"<!--/f0--><span class=\"dz-meta\"><span class=\"dz-name mono\"><!--f1-->",
+		"<!--/f1--></span></span><!--f2-->",
+		"<!--/f2--></div>",
+	},
+	Kinds: []slot.SlotKind{slot.Block, slot.Text, slot.Block},
+	Names: []string{"", "", ""},
+}
+
+var crestTplReadValue5 = slot.Template{
+	Fingerprint: "c1911e44e184a810",
+	Statics: []string{
+		"<!--f0-->",
+		"<!--/f0-->",
+	},
+	Kinds: []slot.SlotKind{slot.List},
+	Names: []string{""},
+}
+
+var crestTplReadValue6 = slot.Template{
+	Fingerprint: "7d45f888a5f37f3a",
+	Statics: []string{
+		"<img loading=\"lazy\" data-fa=\"0:src 1:alt\"",
+		"",
+		">",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr},
+	Names: []string{"src", "alt"},
+}
+
+var crestTplReadValue7 = slot.Template{
+	Fingerprint: "383eea635a7ac582",
+	Statics: []string{
+		"<span class=\"dz-item-file\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-file-text\"></use></svg><span class=\"dz-item-name\"><!--f0-->",
+		"<!--/f0--></span></span>",
+	},
+	Kinds: []slot.SlotKind{slot.Text},
+	Names: []string{""},
+}
+
+var crestTplReadValue8 = slot.Template{
+	Fingerprint: "11568ef371650725",
+	Statics: []string{
+		"<li class=\"dz-item\"><a class=\"dz-item-link\" target=\"_blank\" rel=\"noopener\" data-fa=\"0:href 1:title\"",
+		"",
+		"><!--f2-->",
+		"<!--/f2--></a></li>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Block},
+	Names: []string{"href", "title", ""},
+}
+
+var crestTplReadValue9 = slot.Template{
+	Fingerprint: "d48b725f1d76a64e",
+	Statics: []string{
+		"<ul class=\"dz-items\"><!--f0-->",
+		"<!--/f0--></ul>",
+	},
+	Kinds: []slot.SlotKind{slot.List},
+	Names: []string{""},
+}
+
+var crestTplReadValue10 = slot.Template{
 	Fingerprint: "2ad03160ba590ed5",
 	Statics: []string{
 		"<!--f0-->",
@@ -33,8 +127,8 @@ var crestTplReadValue1 = slot.Template{
 	Names: []string{""},
 }
 
-var crestTplReadValue2 = slot.Template{
-	Fingerprint: "06eae569fe49c06d",
+var crestTplReadValue11 = slot.Template{
+	Fingerprint: "c75259a09ec24ad1",
 	Statics: []string{
 		"<!--f0-->",
 		"<!--/f0-->\n",
@@ -47,6 +141,48 @@ func (r ReadValue) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
 	if r.F.Display.Kind == "html" {
 		crestCW.Component(ctx, &Prose{Html: r.F.Display.HTML})
+	} else if r.F.Display.Kind == "upload" {
+		for i, fl := range r.F.Display.Files {
+			_ = i
+			crestCW.Raw("<div class=\"dz-current\">")
+			if fl.Thumb != "" {
+				crestCW.Raw("<img class=\"dz-thumb\" alt=\"\" width=\"48\" height=\"48\"")
+				crestCW.Attr("src", fl.Thumb)
+				crestCW.Raw(">")
+			} else {
+				crestCW.Raw("<span class=\"dz-file\" aria-hidden=\"true\"><svg class=\"icon\"><use href=\"#i-file-text\"></use></svg></span>")
+			}
+			crestCW.Raw("<span class=\"dz-meta\"><span class=\"dz-name mono\">")
+			crestCW.Text(fl.Name)
+			crestCW.Raw("</span></span>")
+			if fl.Href != "" {
+				crestCW.Raw("<span class=\"dz-actions\"><a class=\"btn btn-sm dz-open\" target=\"_blank\" rel=\"noopener\"")
+				crestCW.Attr("href", fl.Href)
+				crestCW.Raw(">Open</a></span>")
+			}
+			crestCW.Raw("</div>")
+		}
+	} else if r.F.Display.Kind == "uploads" {
+		crestCW.Raw("<ul class=\"dz-items\">")
+		for i, fl := range r.F.Display.Files {
+			_ = i
+			crestCW.Raw("<li class=\"dz-item\"><a class=\"dz-item-link\" target=\"_blank\" rel=\"noopener\"")
+			crestCW.Attr("href", fl.Href)
+			crestCW.Attr("title", fl.Name)
+			crestCW.Raw(">")
+			if fl.Thumb != "" {
+				crestCW.Raw("<img loading=\"lazy\"")
+				crestCW.Attr("src", fl.Thumb)
+				crestCW.Attr("alt", fl.Name)
+				crestCW.Raw(">")
+			} else {
+				crestCW.Raw("<span class=\"dz-item-file\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-file-text\"></use></svg><span class=\"dz-item-name\">")
+				crestCW.Text(fl.Name)
+				crestCW.Raw("</span></span>")
+			}
+			crestCW.Raw("</a></li>")
+		}
+		crestCW.Raw("</ul>")
 	} else {
 		crestCW.Component(ctx, &CellView{C: r.F.Display})
 	}
@@ -78,6 +214,74 @@ func (r ReadValue) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestD1[0] = crestC
 			}
 			crestD0[0] = &slot.Rendered{Template: crestTplReadValue0, Dynamic: crestD1}
+		} else if r.F.Display.Kind == "upload" {
+			crestD1 := map[int]any{}
+			crestP1 := crestP0 + "0."
+			_ = crestP1
+			{
+				crestL2 := &slot.Keyed{Template: crestTplReadValue4}
+				for i, fl := range r.F.Display.Files {
+					crestK2 := crest.Stringify(i)
+					crestP2 := crestP1 + "0.k" + crestK2 + "."
+					_ = crestP2
+					crestD2 := map[int]any{}
+					crestD2[0] = nil
+					if fl.Thumb != "" {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "0."
+						_ = crestP3
+						crestD3[0] = crest.AttrValue(fl.Thumb)
+						crestD2[0] = &slot.Rendered{Template: crestTplReadValue1, Dynamic: crestD3}
+					} else {
+						crestD2[0] = &slot.Rendered{Template: crestTplReadValue2}
+					}
+					crestD2[1] = crest.Stringify(fl.Name)
+					crestD2[2] = nil
+					if fl.Href != "" {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "2."
+						_ = crestP3
+						crestD3[0] = crest.AttrValue(fl.Href)
+						crestD2[2] = &slot.Rendered{Template: crestTplReadValue3, Dynamic: crestD3}
+					}
+					crestL2.Items = append(crestL2.Items, slot.Item{Key: crestK2, Dynamic: crestD2})
+				}
+				crestD1[0] = crestL2
+			}
+			crestD0[0] = &slot.Rendered{Template: crestTplReadValue5, Dynamic: crestD1}
+		} else if r.F.Display.Kind == "uploads" {
+			crestD1 := map[int]any{}
+			crestP1 := crestP0 + "0."
+			_ = crestP1
+			{
+				crestL2 := &slot.Keyed{Template: crestTplReadValue8}
+				for i, fl := range r.F.Display.Files {
+					crestK2 := crest.Stringify(i)
+					crestP2 := crestP1 + "0.k" + crestK2 + "."
+					_ = crestP2
+					crestD2 := map[int]any{}
+					crestD2[0] = crest.AttrValue(fl.Href)
+					crestD2[1] = crest.AttrValue(fl.Name)
+					crestD2[2] = nil
+					if fl.Thumb != "" {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "2."
+						_ = crestP3
+						crestD3[0] = crest.AttrValue(fl.Thumb)
+						crestD3[1] = crest.AttrValue(fl.Name)
+						crestD2[2] = &slot.Rendered{Template: crestTplReadValue6, Dynamic: crestD3}
+					} else {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "2."
+						_ = crestP3
+						crestD3[0] = crest.Stringify(fl.Name)
+						crestD2[2] = &slot.Rendered{Template: crestTplReadValue7, Dynamic: crestD3}
+					}
+					crestL2.Items = append(crestL2.Items, slot.Item{Key: crestK2, Dynamic: crestD2})
+				}
+				crestD1[0] = crestL2
+			}
+			crestD0[0] = &slot.Rendered{Template: crestTplReadValue9, Dynamic: crestD1}
 		} else {
 			crestD1 := map[int]any{}
 			crestP1 := crestP0 + "0."
@@ -92,8 +296,8 @@ func (r ReadValue) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				}
 				crestD1[0] = crestC
 			}
-			crestD0[0] = &slot.Rendered{Template: crestTplReadValue1, Dynamic: crestD1}
+			crestD0[0] = &slot.Rendered{Template: crestTplReadValue10, Dynamic: crestD1}
 		}
 	}
-	return slot.Rendered{Template: crestTplReadValue2, Dynamic: crestD0, Signals: nil, Handlers: crestH}
+	return slot.Rendered{Template: crestTplReadValue11, Dynamic: crestD0, Signals: nil, Handlers: crestH}
 }

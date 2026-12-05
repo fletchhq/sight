@@ -1,17 +1,27 @@
-<div class="dropzone" class:is-image={d.F.Upload.Image} x-data="adminUpload" data-field={d.F.Name} data-accept={d.F.Upload.Accept}>
-  {if d.F.Value != ""}
-  <div class="dz-current">
-    {if d.F.Upload.Image && d.F.Upload.Preview != ""}<img class="dz-thumb" src={d.F.Upload.Preview} alt="" width="56" height="56">{else}<span class="dz-file" aria-hidden="true"><svg class="icon"><use href="#i-file-text"></use></svg></span>{/if}
-    <span class="dz-meta"><span class="dz-name mono">{d.F.Upload.FileName}</span>{if d.F.Upload.Preview != ""}<a class="dz-open" href={d.F.Upload.Preview} target="_blank" rel="noopener">Open</a>{/if}</span>
-    <button type="button" class="btn btn-sm" x-on:click="clear">Remove</button>
+<div class="dropzone" class:is-image={d.F.Upload.Image} class:is-multi={d.F.Upload.Multiple} x-data="adminUpload" data-field={d.F.Name} data-multiple={d.F.Upload.Multiple}>
+  {if d.F.Upload.Multiple && len(d.F.Upload.Items) > 0}
+  <div class="dz-target is-multi" role="group" aria-label={d.F.Label} x-bind:class="dzClass" x-on:dragover.prevent="over" x-on:dragleave="leave" x-on:drop.prevent="drop">
+    <ul class="dz-items">
+      {for _, it := range d.F.Upload.Items key it.Key}<li class="dz-item">{if d.F.Upload.Image && it.Preview != ""}<img src={it.Preview} alt={it.Name} loading="lazy">{else}<a class="dz-item-link" href={it.Preview} target="_blank" rel="noopener" title={it.Name}><span class="dz-item-file"><svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg><span class="dz-item-name">{it.Name}</span></span></a>{/if}<button type="button" class="dz-item-remove" aria-label={"Remove " + it.Name} data-key={it.Key} x-on:click="remove"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></li>{/for}
+      <li class="dz-item is-uploading" x-show="busy" x-cloak><progress class="dz-item-bar" max="100" x-bind:value="pct"></progress><span class="dz-item-pct" x-text="status"></span></li>
+      {if !d.F.Upload.Full}<li class="dz-add-slot"><label class="dz-add" for={d.F.ID}><input type="file" multiple class="dz-input" id={d.F.ID} accept={d.F.Upload.Accept} x-on:change="pick"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Add</label></li>{/if}
+    </ul>
+    <p class="dz-foot">{if !d.F.Upload.Full}<span>Drop more files here or <label class="dz-browse" for={d.F.ID}>browse</label></span><span aria-hidden="true">·</span>{/if}<span class="mono">{d.F.Upload.Count}</span><span aria-hidden="true">·</span><span>{d.F.Upload.Hint}</span></p>
   </div>
-  {/if}
+  {else if !d.F.Upload.Multiple && d.F.Value != ""}
+  <div class="dz-current">
+    {if d.F.Upload.Image && d.F.Upload.Preview != ""}<img class="dz-thumb" src={d.F.Upload.Preview} alt="" width="48" height="48">{else}<span class="dz-file" aria-hidden="true"><svg class="icon"><use href="#i-file-text"></use></svg></span>{/if}
+    <span class="dz-meta"><span class="dz-name mono">{d.F.Upload.FileName}</span></span>
+    <span class="dz-actions">{if d.F.Upload.Preview != ""}<a class="btn btn-sm dz-open" href={d.F.Upload.Preview} target="_blank" rel="noopener">Open</a>{/if}<button type="button" class="btn btn-sm dz-remove" x-on:click="clear"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>Remove</button></span>
+  </div>
+  {else}
   <label class="dz-target" for={d.F.ID} x-bind:class="dzClass" x-on:dragover.prevent="over" x-on:dragleave="leave" x-on:drop.prevent="drop">
-    <input type="file" class="dz-input" id={d.F.ID} accept={d.F.Upload.Accept} x-on:change="pick">
+    <input type="file" class="dz-input" id={d.F.ID} accept={d.F.Upload.Accept} multiple={d.F.Upload.Multiple} x-on:change="pick">
     <svg class="icon icon-lg" aria-hidden="true"><use href="#i-upload"></use></svg>
-    <span class="dz-text">Drop a file or <span class="dz-browse">browse</span></span>
+    <span class="dz-text">{if d.F.Upload.Multiple}Drop files{else}Drop a file{/if} or <span class="dz-browse">browse</span></span>
     <span class="dz-hint">{d.F.Upload.Hint}</span>
   </label>
-  <div class="dz-progress" x-show="busy" x-cloak><progress max="100" x-bind:value="pct"></progress><span class="dz-status" x-text="status"></span></div>
+  {/if}
+  <div class="dz-progress" x-show="busyAlone" x-cloak><progress max="100" x-bind:value="pct"></progress><span class="dz-status" x-text="status"></span></div>
   <p class="error" role="alert" x-show="failed" x-cloak x-text="message"></p>
 </div>

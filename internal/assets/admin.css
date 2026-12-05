@@ -510,23 +510,42 @@ progress::-moz-progress-bar { background: var(--admin-accent); border-radius: 99
 .belongs-pop-foot:hover, .belongs-pop-foot:focus-visible { color: var(--admin-ink); background: var(--admin-sunken); }
 .belongs-pop-foot .icon { width: 13px; height: 13px; }
 
-/* uploader */
-.dropzone { display: grid; gap: 8px; }
-.dz-target { display: grid; justify-items: center; gap: 4px; padding: 22px 14px; border: 1.5px dashed var(--admin-control-border); border-radius: var(--admin-radius); background: var(--admin-sunken); color: var(--admin-ink-2); text-align: center; cursor: pointer; }
+/* uploader: a picker or the file, never both; several files sit inside the zone */
+.dropzone { display: grid; gap: 8px; min-width: 0; }
+.dz-target { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 22px 14px; border: 1.5px dashed var(--admin-control-border); border-radius: var(--admin-radius); background: var(--admin-sunken); color: var(--admin-ink-2); text-align: center; cursor: pointer; }
 .dz-target:hover, .dz-target.is-over { border-color: var(--admin-needle); background: color-mix(in oklab, var(--admin-needle) 7%, var(--admin-sunken)); }
 .dz-target:focus-within { border-color: var(--admin-needle); box-shadow: 0 0 0 3px var(--admin-focus); }
 .dz-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.dz-text { font-weight: 600; color: var(--admin-ink); }
-.dz-browse { text-decoration: underline; text-underline-offset: 3px; }
+.dz-text { font-weight: 600; color: var(--admin-ink); font-size: 13.5px; }
+.dz-browse { text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dz-hint { font-size: 12.5px; color: var(--admin-ink-2); }
-.dz-current { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--admin-hairline); border-radius: var(--admin-radius); }
-.dz-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-hairline); background: var(--admin-sunken); }
-.dz-file { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 6px; background: var(--admin-sunken); color: var(--admin-ink-2); }
+.dz-current { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 1px solid var(--admin-hairline); border-radius: var(--admin-radius); }
+.dz-thumb { width: 48px; height: 48px; flex: none; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-hairline); background: var(--admin-sunken); }
+.dz-file { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 6px; background: var(--admin-sunken); color: var(--admin-ink-2); }
 .dz-meta { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.dz-name { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dz-open { font-size: 13px; color: var(--admin-needle); width: fit-content; }
+.dz-name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .dz-progress { display: flex; align-items: center; gap: 10px; }
 .dz-status { font-size: 12.5px; color: var(--admin-ink-2); white-space: nowrap; }
+.dz-target.is-multi { gap: 11px; justify-items: stretch; padding: 12px; text-align: left; cursor: default; }
+.dz-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; width: 100%; }
+.dz-item { position: relative; aspect-ratio: 1; min-width: 0; border: 1px solid var(--admin-hairline-strong); border-radius: 6px; background: var(--admin-raised); overflow: hidden; }
+.dz-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dz-item-link { display: block; width: 100%; height: 100%; color: inherit; text-decoration: none; }
+.dz-item-file { display: grid; place-items: center; align-content: center; gap: 6px; width: 100%; height: 100%; padding: 8px; color: var(--admin-ink-2); }
+.dz-item-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.dz-item-remove { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--admin-hairline-strong); border-radius: 999px; background: var(--admin-raised); color: var(--admin-ink-2); cursor: pointer; }
+.dz-item-remove:hover { color: var(--admin-ink); background: var(--admin-sunken); }
+.dz-item-remove .icon { width: 12px; height: 12px; }
+.dz-item.is-uploading { display: grid; place-items: center; align-content: center; gap: 7px; }
+progress.dz-item-bar { width: 56px; height: 4px; }
+.dz-item-pct { font-family: var(--admin-font-mono); font-size: 11px; color: var(--admin-muted); }
+.dz-add-slot { aspect-ratio: 1; min-width: 0; }
+.dz-add { display: grid; place-items: center; align-content: center; gap: 4px; width: 100%; height: 100%; border: 1.5px dashed var(--admin-hairline-strong); border-radius: 6px; background: var(--admin-raised); color: var(--admin-ink-2); font-size: 12px; font-weight: 500; cursor: pointer; }
+.dz-add:hover, .dz-add:focus-within { border-color: var(--admin-needle); color: var(--admin-ink); }
+.dz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0; padding-top: 10px; border-top: 1px solid var(--admin-hairline-strong); color: var(--admin-ink-2); font-size: 12.5px; }
+.dz-foot .dz-browse { font-weight: 600; }
+.readonly.k-upload, .readonly.k-uploads { display: block; }
 
 /* relation managers */
 .rel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 16px; border-bottom: 1px solid var(--admin-hairline); }

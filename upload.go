@@ -40,6 +40,8 @@ type Upload struct {
 	Visibility storage.Visibility
 	// Preset is the images preset of thumbnails (Image only).
 	Preset string
+	// MaxFiles caps how many files a Files or Images field holds. Default 10.
+	MaxFiles int
 }
 
 const uploadTTL = 15 * time.Minute
@@ -48,30 +50,49 @@ var defaultImageTypes = []string{"image/jpeg", "image/png", "image/webp", "image
 
 func fileField[T any](kind, name string, get Getter[T, string], u Upload) *Field[T, string] {
 	f := newField(kind, name, get, stringCodec)
-	if kind == kindImage && len(u.Accept) == 0 {
-		u.Accept = defaultImageTypes
+	f.upload, f.errs = checkUpload(kind, name, u)
+	return f
+}
+
+func filesField[T any](kind, name string, get Getter[T, []string], u Upload) *Field[T, []string] {
+	f := newField(kind, name, get, listCodec)
+	if u.MaxFiles == 0 {
+		u.MaxFiles = 10
 	}
-	f.upload = &u
-	if u.MaxBytes <= 0 {
-		f.errs = append(f.errs, fmt.Errorf("field %q: Upload needs MaxBytes", name))
-	}
-	if len(u.Accept) == 0 {
-		f.errs = append(f.errs, fmt.Errorf("field %q: Upload needs Accept", name))
-	}
-	for _, t := range u.Accept {
-		if mt, _, err := mime.ParseMediaType(t); err != nil || mt != t || strings.Contains(t, "*") {
-			f.errs = append(f.errs, fmt.Errorf("field %q: Accept %q is not a MIME type", name, t))
-		}
-	}
-	if u.Prefix != "" {
-		if _, err := storage.ValidateKey(strings.Trim(u.Prefix, "/") + "/x"); err != nil {
-			f.errs = append(f.errs, fmt.Errorf("field %q: Upload prefix: %w", name, err))
-		}
+	f.upload, f.errs = checkUpload(kind, name, u)
+	f.multiple = true
+	if u.MaxFiles < 0 {
+		f.errs = append(f.errs, fmt.Errorf("field %q: Upload MaxFiles %d is negative", name, u.MaxFiles))
 	}
 	return f
 }
 
-// File is a stored file, kept by its storage key.
+func checkUpload(kind, name string, u Upload) (*Upload, []error) {
+	var errs []error
+	if (kind == kindImage || kind == kindImages) && len(u.Accept) == 0 {
+		u.Accept = defaultImageTypes
+	}
+	if u.MaxBytes <= 0 {
+		errs = append(errs, fmt.Errorf("field %q: Upload needs MaxBytes", name))
+	}
+	if len(u.Accept) == 0 {
+		errs = append(errs, fmt.Errorf("field %q: Upload needs Accept", name))
+	}
+	for _, t := range u.Accept {
+		if mt, _, err := mime.ParseMediaType(t); err != nil || mt != t || strings.Contains(t, "*") {
+			errs = append(errs, fmt.Errorf("field %q: Accept %q is not a MIME type", name, t))
+		}
+	}
+	if u.Prefix != "" {
+		if _, err := storage.ValidateKey(strings.Trim(u.Prefix, "/") + "/x"); err != nil {
+			errs = append(errs, fmt.Errorf("field %q: Upload prefix: %w", name, err))
+		}
+	}
+	return &u, errs
+}
+
+// File is a stored file, kept by its storage key. Once it has one, the form
+// shows the file with Open and Remove instead of the drop zone.
 func File[T any](name string, get Getter[T, string], u Upload) *Field[T, string] {
 	return fileField(kindFile, name, get, u)
 }
@@ -81,12 +102,58 @@ func Image[T any](name string, get Getter[T, string], u Upload) *Field[T, string
 	return fileField(kindImage, name, get, u)
 }
 
+// Files is a list of stored files, kept as their storage keys, usually with
+// ColJSON. The form shows them inside one drop zone that takes more until
+// Upload.MaxFiles.
+func Files[T any](name string, get Getter[T, []string], u Upload) *Field[T, []string] {
+	return filesField(kindFiles, name, get, u)
+}
+
+// Images is Files for images, shown as thumbnails.
+func Images[T any](name string, get Getter[T, []string], u Upload) *Field[T, []string] {
+	return filesField(kindImages, name, get, u)
+}
+
+// isImageKind reports whether kind shows its files as thumbnails.
+func isImageKind(kind string) bool { return kind == kindImage || kind == kindImages }
+
 func (f *Field[T, V]) fileCell(ctx context.Context, env *renderEnv, c cellData, row *T, v V) cellData {
-	key, _ := any(v).(string)
-	if key == "" {
+	keys := uploadKeys(v)
+	if len(keys) == 0 {
 		c.Kind, c.Text = "null", "—"
 		return c
 	}
+	if env.detail {
+		c.Kind = "upload"
+		if f.multiple {
+			c.Kind = "uploads"
+		}
+		for i, key := range keys {
+			cf := views.CellFile{Name: path.Base(key)}
+			if env.fileURL != nil {
+				cf.Href = env.fileURL(row, f.name)
+				if f.multiple {
+					cf.Href += "/" + strconv.Itoa(i)
+				}
+				if isImageKind(f.kind) {
+					cf.Thumb = cf.Href
+					if env.thumbs {
+						cf.Thumb += "?thumb=1"
+					}
+				}
+			}
+			c.Files = append(c.Files, cf)
+		}
+		return c
+	}
+	if f.multiple {
+		c.Kind, c.Text = "text", pluralize(len(keys), "1 file", strconv.Itoa(len(keys))+" files")
+		if f.kind == kindImages {
+			c.Text = pluralize(len(keys), "1 image", strconv.Itoa(len(keys))+" images")
+		}
+		return c
+	}
+	key := keys[0]
 	c.Kind, c.Text = "file", path.Base(key)
 	if env.fileURL != nil {
 		c.Href = env.fileURL(row, f.name)
@@ -166,6 +233,19 @@ func (b *bufferedResponse) Write(p []byte) (int, error) {
 		return 0, errors.New("sight: thumbnail too large")
 	}
 	return b.buf.Write(p)
+}
+
+// uploadKeys is the storage keys of a File, Image, Files, or Images value.
+func uploadKeys(v any) []string {
+	switch x := v.(type) {
+	case string:
+		if x != "" {
+			return []string{x}
+		}
+	case []string:
+		return x
+	}
+	return nil
 }
 
 // uploadClaims is what an upload token binds: one key, for one field of one
@@ -427,7 +507,7 @@ func (p *Panel) serveUpload(w http.ResponseWriter, r *http.Request, tok string) 
 // serveFile streams a saved record's File or Image after a view check, or
 // redirects to the store's signed URL when it has one.
 func (p *Panel) serveFile(w http.ResponseWriter, r *http.Request, rt route, field string) {
-	key, err := rt.res.fileOf(r.Context(), rt.id, field)
+	key, err := rt.res.fileOf(r.Context(), rt.id, field, rt.index)
 	if err != nil {
 		httpError(w, err)
 		return
@@ -436,7 +516,7 @@ func (p *Panel) serveFile(w http.ResponseWriter, r *http.Request, rt route, fiel
 		http.NotFound(w, r)
 		return
 	}
-	if rf := rt.res.fieldMeta(field); rf != nil && rf.kind == kindImage && p.images != nil && r.URL.Query().Get("thumb") == "1" {
+	if rf := rt.res.fieldMeta(field); rf != nil && isImageKind(rf.kind) && p.images != nil && r.URL.Query().Get("thumb") == "1" {
 		p.serveThumb(w, r, key)
 		return
 	}
@@ -444,15 +524,18 @@ func (p *Panel) serveFile(w http.ResponseWriter, r *http.Request, rt route, fiel
 		http.Redirect(w, r, signed, http.StatusFound)
 		return
 	}
-	if rf := rt.res.fieldMeta(field); rf != nil && rf.kind == kindFile {
+	if rf := rt.res.fieldMeta(field); rf != nil && !isImageKind(rf.kind) {
 		w.Header().Set("Content-Disposition", `attachment; filename="`+strings.ReplaceAll(path.Base(key), `"`, "")+`"`)
 	}
 	storage.ServeObject(w, r, p.store, key)
 }
 
-func (rt *resRT[T, ID]) fileOf(ctx context.Context, rawID, field string) (string, error) {
+// fileOf is the key of field's file on row rawID: the index-th of a Files
+// or Images field, whose routes name one, or the only one, whose do not
+// (index -1).
+func (rt *resRT[T, ID]) fileOf(ctx context.Context, rawID, field string, index int) (string, error) {
 	f, ok := rt.byName[field]
-	if !ok || f.meta().upload == nil || !rt.canSee(ctx, f) {
+	if !ok || f.meta().upload == nil || !rt.canSee(ctx, f) || f.meta().multiple != (index >= 0) {
 		return "", ErrNotFound
 	}
 	if err := rt.p.require(ctx, rt.perm("view"), nil); err != nil {
@@ -466,8 +549,14 @@ func (rt *resRT[T, ID]) fileOf(ctx context.Context, rawID, field string) (string
 		return "", err
 	}
 	v, _ := f.rowValue(row)
-	key, _ := v.(string)
-	return key, nil
+	keys := uploadKeys(v)
+	switch {
+	case index < 0 && len(keys) == 1:
+		return keys[0], nil
+	case index >= 0 && index < len(keys):
+		return keys[index], nil
+	}
+	return "", nil
 }
 
 func (rt *resRT[T, ID]) fieldMeta(name string) *fieldMeta {
@@ -607,8 +696,12 @@ func acceptText(u *Upload) string {
 }
 
 func uploadBox(f *fieldMeta, fileName, preview string) views.UploadBox {
-	return views.UploadBox{
+	b := views.UploadBox{
 		Accept: strings.Join(f.upload.Accept, ","), Hint: acceptText(f.upload) + " · up to " + byteSize(f.upload.MaxBytes),
-		Image: f.kind == kindImage, FileName: fileName, Preview: preview,
+		Image: isImageKind(f.kind), Multiple: f.multiple, FileName: fileName, Preview: preview,
 	}
+	if f.multiple {
+		b.Hint += " each"
+	}
+	return b
 }

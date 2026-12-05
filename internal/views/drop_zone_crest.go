@@ -14,16 +14,88 @@ import (
 )
 
 var crestTplDropZone0 = slot.Template{
-	Fingerprint: "4d68ce433861c86a",
+	Fingerprint: "7d45f888a5f37f3a",
 	Statics: []string{
-		"<img class=\"dz-thumb\" alt=\"\" width=\"56\" height=\"56\" data-fa=\"0:src\"",
+		"<img loading=\"lazy\" data-fa=\"0:src 1:alt\"",
+		"",
+		">",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr},
+	Names: []string{"src", "alt"},
+}
+
+var crestTplDropZone1 = slot.Template{
+	Fingerprint: "d114d7136150a08e",
+	Statics: []string{
+		"<a class=\"dz-item-link\" target=\"_blank\" rel=\"noopener\" data-fa=\"0:href 1:title\"",
+		"",
+		"><span class=\"dz-item-file\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-file-text\"></use></svg><span class=\"dz-item-name\"><!--f2-->",
+		"<!--/f2--></span></span></a>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Text},
+	Names: []string{"href", "title", ""},
+}
+
+var crestTplDropZone2 = slot.Template{
+	Fingerprint: "bfaa24a0d1173d80",
+	Statics: []string{
+		"<li class=\"dz-item\"><!--f0-->",
+		"<!--/f0--><button class=\"dz-item-remove\" type=\"button\" x-on:click=\"remove\" data-fa=\"1:aria-label 2:data-key\"",
+		"",
+		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button></li>",
+	},
+	Kinds: []slot.SlotKind{slot.Block, slot.Attr, slot.Attr},
+	Names: []string{"", "aria-label", "data-key"},
+}
+
+var crestTplDropZone3 = slot.Template{
+	Fingerprint: "79d2a2481ad02c97",
+	Statics: []string{
+		"<li class=\"dz-add-slot\"><label class=\"dz-add\" data-fa=\"0:for\"",
+		"><input class=\"dz-input\" type=\"file\" multiple x-on:change=\"pick\" data-fa=\"1:id 2:accept\"",
+		"",
+		"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-plus\"></use></svg>Add</label></li>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr},
+	Names: []string{"for", "id", "accept"},
+}
+
+var crestTplDropZone4 = slot.Template{
+	Fingerprint: "6b24a67fa2f0ce94",
+	Statics: []string{
+		"<span>Drop more files here or <label class=\"dz-browse\" data-fa=\"0:for\"",
+		">browse</label></span><span aria-hidden=\"true\">·</span>",
+	},
+	Kinds: []slot.SlotKind{slot.Attr},
+	Names: []string{"for"},
+}
+
+var crestTplDropZone5 = slot.Template{
+	Fingerprint: "5d677eeb44e5be7b",
+	Statics: []string{
+		"\n  <div class=\"dz-target is-multi\" role=\"group\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\" data-fa=\"0:aria-label\"",
+		">\n    <ul class=\"dz-items\">\n      <!--f1-->",
+		"<!--/f1-->\n      <li class=\"dz-item is-uploading\" x-show=\"busy\" x-cloak><progress class=\"dz-item-bar\" max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-item-pct\" x-text=\"status\"></span></li>\n      <!--f2-->",
+		"<!--/f2-->\n    </ul>\n    <p class=\"dz-foot\"><!--f3-->",
+		"<!--/f3--><span class=\"mono\"><!--f4-->",
+		"<!--/f4--></span><span aria-hidden=\"true\">·</span><span><!--f5-->",
+		"<!--/f5--></span></p>\n  </div>\n  ",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.List, slot.Block, slot.Block, slot.Text, slot.Text},
+	Names: []string{"aria-label", "", "", "", "", ""},
+}
+
+var crestTplDropZone6 = slot.Template{
+	Fingerprint: "39143c499861bb98",
+	Statics: []string{
+		"<img class=\"dz-thumb\" alt=\"\" width=\"48\" height=\"48\" data-fa=\"0:src\"",
 		">",
 	},
 	Kinds: []slot.SlotKind{slot.Attr},
 	Names: []string{"src"},
 }
 
-var crestTplDropZone1 = slot.Template{
+var crestTplDropZone7 = slot.Template{
 	Fingerprint: "a85771b0da33630b",
 	Statics: []string{
 		"<span class=\"dz-file\" aria-hidden=\"true\"><svg class=\"icon\"><use href=\"#i-file-text\"></use></svg></span>",
@@ -32,56 +104,130 @@ var crestTplDropZone1 = slot.Template{
 	Names: []string{},
 }
 
-var crestTplDropZone2 = slot.Template{
-	Fingerprint: "68bbb84913f5b426",
+var crestTplDropZone8 = slot.Template{
+	Fingerprint: "f81c07cdc85fe9fa",
 	Statics: []string{
-		"<a class=\"dz-open\" target=\"_blank\" rel=\"noopener\" data-fa=\"0:href\"",
+		"<a class=\"btn btn-sm dz-open\" target=\"_blank\" rel=\"noopener\" data-fa=\"0:href\"",
 		">Open</a>",
 	},
 	Kinds: []slot.SlotKind{slot.Attr},
 	Names: []string{"href"},
 }
 
-var crestTplDropZone3 = slot.Template{
-	Fingerprint: "cdd7f5fe44edd7bf",
+var crestTplDropZone9 = slot.Template{
+	Fingerprint: "7025757541b89e51",
 	Statics: []string{
 		"\n  <div class=\"dz-current\">\n    <!--f0-->",
 		"<!--/f0-->\n    <span class=\"dz-meta\"><span class=\"dz-name mono\"><!--f1-->",
-		"<!--/f1--></span><!--f2-->",
-		"<!--/f2--></span>\n    <button class=\"btn btn-sm\" type=\"button\" x-on:click=\"clear\">Remove</button>\n  </div>\n  ",
+		"<!--/f1--></span></span>\n    <span class=\"dz-actions\"><!--f2-->",
+		"<!--/f2--><button class=\"btn btn-sm dz-remove\" type=\"button\" x-on:click=\"clear\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-trash-2\"></use></svg>Remove</button></span>\n  </div>\n  ",
 	},
 	Kinds: []slot.SlotKind{slot.Block, slot.Text, slot.Block},
 	Names: []string{"", "", ""},
 }
 
-var crestTplDropZone4 = slot.Template{
-	Fingerprint: "8d513263fbf59533",
+var crestTplDropZone10 = slot.Template{
+	Fingerprint: "44b6a662020232f8",
 	Statics: []string{
-		"<div x-data=\"adminUpload\" data-fa=\"0:class 1:data-field 2:data-accept\"",
+		"Drop files",
+	},
+	Kinds: []slot.SlotKind{},
+	Names: []string{},
+}
+
+var crestTplDropZone11 = slot.Template{
+	Fingerprint: "4edb89fb11a7537d",
+	Statics: []string{
+		"Drop a file",
+	},
+	Kinds: []slot.SlotKind{},
+	Names: []string{},
+}
+
+var crestTplDropZone12 = slot.Template{
+	Fingerprint: "8583ab0e796fd2c2",
+	Statics: []string{
+		"\n  <label class=\"dz-target\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\" data-fa=\"0:for\"",
+		">\n    <input class=\"dz-input\" type=\"file\" x-on:change=\"pick\" data-fa=\"1:id 2:accept 3:multiple\"",
+		"",
+		"",
+		">\n    <svg class=\"icon icon-lg\" aria-hidden=\"true\"><use href=\"#i-upload\"></use></svg>\n    <span class=\"dz-text\"><!--f4-->",
+		"<!--/f4--> or <span class=\"dz-browse\">browse</span></span>\n    <span class=\"dz-hint\"><!--f5-->",
+		"<!--/f5--></span>\n  </label>\n  ",
+	},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Attr, slot.Block, slot.Text},
+	Names: []string{"for", "id", "accept", "multiple", "", ""},
+}
+
+var crestTplDropZone13 = slot.Template{
+	Fingerprint: "9d08de715856c65b",
+	Statics: []string{
+		"<div x-data=\"adminUpload\" data-fa=\"0:class 1:data-field 2:data-multiple\"",
 		"",
 		"",
 		">\n  <!--f3-->",
-		"<!--/f3-->\n  <label class=\"dz-target\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\" data-fa=\"4:for\"",
-		">\n    <input class=\"dz-input\" type=\"file\" x-on:change=\"pick\" data-fa=\"5:id 6:accept\"",
-		"",
-		">\n    <svg class=\"icon icon-lg\" aria-hidden=\"true\"><use href=\"#i-upload\"></use></svg>\n    <span class=\"dz-text\">Drop a file or <span class=\"dz-browse\">browse</span></span>\n    <span class=\"dz-hint\"><!--f7-->",
-		"<!--/f7--></span>\n  </label>\n  <div class=\"dz-progress\" x-show=\"busy\" x-cloak><progress max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-status\" x-text=\"status\"></span></div>\n  <p class=\"error\" role=\"alert\" x-show=\"failed\" x-cloak x-text=\"message\"></p>\n</div>\n",
+		"<!--/f3-->\n  <div class=\"dz-progress\" x-show=\"busyAlone\" x-cloak><progress max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-status\" x-text=\"status\"></span></div>\n  <p class=\"error\" role=\"alert\" x-show=\"failed\" x-cloak x-text=\"message\"></p>\n</div>\n",
 	},
-	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Block, slot.Attr, slot.Attr, slot.Attr, slot.Text},
-	Names: []string{"class", "data-field", "data-accept", "", "for", "id", "accept", ""},
+	Kinds: []slot.SlotKind{slot.Attr, slot.Attr, slot.Attr, slot.Block},
+	Names: []string{"class", "data-field", "data-multiple", ""},
 }
 
 func (d DropZone) Render(ctx context.Context, crestW io.Writer) error {
 	crestCW := crest.NewWriter(crestW)
 	crestCW.Raw("<div x-data=\"adminUpload\"")
-	crestCW.Attr("class", crest.ClassList("dropzone", crest.ClassIf(d.F.Upload.Image, "is-image")))
+	crestCW.Attr("class", crest.ClassList("dropzone", crest.ClassIf(d.F.Upload.Image, "is-image"), crest.ClassIf(d.F.Upload.Multiple, "is-multi")))
 	crestCW.Attr("data-field", d.F.Name)
-	crestCW.Attr("data-accept", d.F.Upload.Accept)
+	crestCW.Attr("data-multiple", d.F.Upload.Multiple)
 	crestCW.Raw(">\n  ")
-	if d.F.Value != "" {
+	if d.F.Upload.Multiple && len(d.F.Upload.Items) > 0 {
+		crestCW.Raw("\n  <div class=\"dz-target is-multi\" role=\"group\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\"")
+		crestCW.Attr("aria-label", d.F.Label)
+		crestCW.Raw(">\n    <ul class=\"dz-items\">\n      ")
+		for _, it := range d.F.Upload.Items {
+			_ = it
+			crestCW.Raw("<li class=\"dz-item\">")
+			if d.F.Upload.Image && it.Preview != "" {
+				crestCW.Raw("<img loading=\"lazy\"")
+				crestCW.Attr("src", it.Preview)
+				crestCW.Attr("alt", it.Name)
+				crestCW.Raw(">")
+			} else {
+				crestCW.Raw("<a class=\"dz-item-link\" target=\"_blank\" rel=\"noopener\"")
+				crestCW.Attr("href", it.Preview)
+				crestCW.Attr("title", it.Name)
+				crestCW.Raw("><span class=\"dz-item-file\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-file-text\"></use></svg><span class=\"dz-item-name\">")
+				crestCW.Text(it.Name)
+				crestCW.Raw("</span></span></a>")
+			}
+			crestCW.Raw("<button class=\"dz-item-remove\" type=\"button\" x-on:click=\"remove\"")
+			crestCW.Attr("aria-label", "Remove "+it.Name)
+			crestCW.Attr("data-key", it.Key)
+			crestCW.Raw("><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-x\"></use></svg></button></li>")
+		}
+		crestCW.Raw("\n      <li class=\"dz-item is-uploading\" x-show=\"busy\" x-cloak><progress class=\"dz-item-bar\" max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-item-pct\" x-text=\"status\"></span></li>\n      ")
+		if !d.F.Upload.Full {
+			crestCW.Raw("<li class=\"dz-add-slot\"><label class=\"dz-add\"")
+			crestCW.Attr("for", d.F.ID)
+			crestCW.Raw("><input class=\"dz-input\" type=\"file\" multiple x-on:change=\"pick\"")
+			crestCW.Attr("id", d.F.ID)
+			crestCW.Attr("accept", d.F.Upload.Accept)
+			crestCW.Raw("><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-plus\"></use></svg>Add</label></li>")
+		}
+		crestCW.Raw("\n    </ul>\n    <p class=\"dz-foot\">")
+		if !d.F.Upload.Full {
+			crestCW.Raw("<span>Drop more files here or <label class=\"dz-browse\"")
+			crestCW.Attr("for", d.F.ID)
+			crestCW.Raw(">browse</label></span><span aria-hidden=\"true\">·</span>")
+		}
+		crestCW.Raw("<span class=\"mono\">")
+		crestCW.Text(d.F.Upload.Count)
+		crestCW.Raw("</span><span aria-hidden=\"true\">·</span><span>")
+		crestCW.Text(d.F.Upload.Hint)
+		crestCW.Raw("</span></p>\n  </div>\n  ")
+	} else if !d.F.Upload.Multiple && d.F.Value != "" {
 		crestCW.Raw("\n  <div class=\"dz-current\">\n    ")
 		if d.F.Upload.Image && d.F.Upload.Preview != "" {
-			crestCW.Raw("<img class=\"dz-thumb\" alt=\"\" width=\"56\" height=\"56\"")
+			crestCW.Raw("<img class=\"dz-thumb\" alt=\"\" width=\"48\" height=\"48\"")
 			crestCW.Attr("src", d.F.Upload.Preview)
 			crestCW.Raw(">")
 		} else {
@@ -89,22 +235,31 @@ func (d DropZone) Render(ctx context.Context, crestW io.Writer) error {
 		}
 		crestCW.Raw("\n    <span class=\"dz-meta\"><span class=\"dz-name mono\">")
 		crestCW.Text(d.F.Upload.FileName)
-		crestCW.Raw("</span>")
+		crestCW.Raw("</span></span>\n    <span class=\"dz-actions\">")
 		if d.F.Upload.Preview != "" {
-			crestCW.Raw("<a class=\"dz-open\" target=\"_blank\" rel=\"noopener\"")
+			crestCW.Raw("<a class=\"btn btn-sm dz-open\" target=\"_blank\" rel=\"noopener\"")
 			crestCW.Attr("href", d.F.Upload.Preview)
 			crestCW.Raw(">Open</a>")
 		}
-		crestCW.Raw("</span>\n    <button class=\"btn btn-sm\" type=\"button\" x-on:click=\"clear\">Remove</button>\n  </div>\n  ")
+		crestCW.Raw("<button class=\"btn btn-sm dz-remove\" type=\"button\" x-on:click=\"clear\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-trash-2\"></use></svg>Remove</button></span>\n  </div>\n  ")
+	} else {
+		crestCW.Raw("\n  <label class=\"dz-target\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\"")
+		crestCW.Attr("for", d.F.ID)
+		crestCW.Raw(">\n    <input class=\"dz-input\" type=\"file\" x-on:change=\"pick\"")
+		crestCW.Attr("id", d.F.ID)
+		crestCW.Attr("accept", d.F.Upload.Accept)
+		crestCW.Attr("multiple", d.F.Upload.Multiple)
+		crestCW.Raw(">\n    <svg class=\"icon icon-lg\" aria-hidden=\"true\"><use href=\"#i-upload\"></use></svg>\n    <span class=\"dz-text\">")
+		if d.F.Upload.Multiple {
+			crestCW.Raw("Drop files")
+		} else {
+			crestCW.Raw("Drop a file")
+		}
+		crestCW.Raw(" or <span class=\"dz-browse\">browse</span></span>\n    <span class=\"dz-hint\">")
+		crestCW.Text(d.F.Upload.Hint)
+		crestCW.Raw("</span>\n  </label>\n  ")
 	}
-	crestCW.Raw("\n  <label class=\"dz-target\" x-bind:class=\"dzClass\" x-on:dragover.prevent=\"over\" x-on:dragleave=\"leave\" x-on:drop.prevent=\"drop\"")
-	crestCW.Attr("for", d.F.ID)
-	crestCW.Raw(">\n    <input class=\"dz-input\" type=\"file\" x-on:change=\"pick\"")
-	crestCW.Attr("id", d.F.ID)
-	crestCW.Attr("accept", d.F.Upload.Accept)
-	crestCW.Raw(">\n    <svg class=\"icon icon-lg\" aria-hidden=\"true\"><use href=\"#i-upload\"></use></svg>\n    <span class=\"dz-text\">Drop a file or <span class=\"dz-browse\">browse</span></span>\n    <span class=\"dz-hint\">")
-	crestCW.Text(d.F.Upload.Hint)
-	crestCW.Raw("</span>\n  </label>\n  <div class=\"dz-progress\" x-show=\"busy\" x-cloak><progress max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-status\" x-text=\"status\"></span></div>\n  <p class=\"error\" role=\"alert\" x-show=\"failed\" x-cloak x-text=\"message\"></p>\n</div>\n")
+	crestCW.Raw("\n  <div class=\"dz-progress\" x-show=\"busyAlone\" x-cloak><progress max=\"100\" x-bind:value=\"pct\"></progress><span class=\"dz-status\" x-text=\"status\"></span></div>\n  <p class=\"error\" role=\"alert\" x-show=\"failed\" x-cloak x-text=\"message\"></p>\n</div>\n")
 	return crestCW.Err()
 }
 
@@ -115,17 +270,73 @@ func (d DropZone) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 	crestP0 := crestTrack.Prefix()
 	_ = crestP0
 	if crestTrack.Dirty("F") {
-		crestD0[0] = crest.AttrValue(crest.ClassList("dropzone", crest.ClassIf(d.F.Upload.Image, "is-image")))
+		crestD0[0] = crest.AttrValue(crest.ClassList("dropzone", crest.ClassIf(d.F.Upload.Image, "is-image"), crest.ClassIf(d.F.Upload.Multiple, "is-multi")))
 	}
 	if crestTrack.Dirty("F") {
 		crestD0[1] = crest.AttrValue(d.F.Name)
 	}
 	if crestTrack.Dirty("F") {
-		crestD0[2] = crest.AttrValue(d.F.Upload.Accept)
+		crestD0[2] = crest.AttrValue(d.F.Upload.Multiple)
 	}
 	if crestTrack.Dirty("F") {
 		crestD0[3] = nil
-		if d.F.Value != "" {
+		if d.F.Upload.Multiple && len(d.F.Upload.Items) > 0 {
+			crestD1 := map[int]any{}
+			crestP1 := crestP0 + "3."
+			_ = crestP1
+			crestD1[0] = crest.NamedAttrValue("aria-label", d.F.Label)
+			{
+				crestL2 := &slot.Keyed{Template: crestTplDropZone2}
+				for _, it := range d.F.Upload.Items {
+					crestK2 := crest.Stringify(it.Key)
+					crestP2 := crestP1 + "1.k" + crestK2 + "."
+					_ = crestP2
+					crestD2 := map[int]any{}
+					crestD2[0] = nil
+					if d.F.Upload.Image && it.Preview != "" {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "0."
+						_ = crestP3
+						crestD3[0] = crest.AttrValue(it.Preview)
+						crestD3[1] = crest.AttrValue(it.Name)
+						crestD2[0] = &slot.Rendered{Template: crestTplDropZone0, Dynamic: crestD3}
+					} else {
+						crestD3 := map[int]any{}
+						crestP3 := crestP2 + "0."
+						_ = crestP3
+						crestD3[0] = crest.AttrValue(it.Preview)
+						crestD3[1] = crest.AttrValue(it.Name)
+						crestD3[2] = crest.Stringify(it.Name)
+						crestD2[0] = &slot.Rendered{Template: crestTplDropZone1, Dynamic: crestD3}
+					}
+					crestD2[1] = crest.NamedAttrValue("aria-label", "Remove "+it.Name)
+					crestD2[2] = crest.AttrValue(it.Key)
+					crestL2.Items = append(crestL2.Items, slot.Item{Key: crestK2, Dynamic: crestD2})
+				}
+				crestD1[1] = crestL2
+			}
+			crestD1[2] = nil
+			if !d.F.Upload.Full {
+				crestD2 := map[int]any{}
+				crestP2 := crestP1 + "2."
+				_ = crestP2
+				crestD2[0] = crest.AttrValue(d.F.ID)
+				crestD2[1] = crest.AttrValue(d.F.ID)
+				crestD2[2] = crest.AttrValue(d.F.Upload.Accept)
+				crestD1[2] = &slot.Rendered{Template: crestTplDropZone3, Dynamic: crestD2}
+			}
+			crestD1[3] = nil
+			if !d.F.Upload.Full {
+				crestD2 := map[int]any{}
+				crestP2 := crestP1 + "3."
+				_ = crestP2
+				crestD2[0] = crest.AttrValue(d.F.ID)
+				crestD1[3] = &slot.Rendered{Template: crestTplDropZone4, Dynamic: crestD2}
+			}
+			crestD1[4] = crest.Stringify(d.F.Upload.Count)
+			crestD1[5] = crest.Stringify(d.F.Upload.Hint)
+			crestD0[3] = &slot.Rendered{Template: crestTplDropZone5, Dynamic: crestD1}
+		} else if !d.F.Upload.Multiple && d.F.Value != "" {
 			crestD1 := map[int]any{}
 			crestP1 := crestP0 + "3."
 			_ = crestP1
@@ -135,9 +346,9 @@ func (d DropZone) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestP2 := crestP1 + "0."
 				_ = crestP2
 				crestD2[0] = crest.AttrValue(d.F.Upload.Preview)
-				crestD1[0] = &slot.Rendered{Template: crestTplDropZone0, Dynamic: crestD2}
+				crestD1[0] = &slot.Rendered{Template: crestTplDropZone6, Dynamic: crestD2}
 			} else {
-				crestD1[0] = &slot.Rendered{Template: crestTplDropZone1}
+				crestD1[0] = &slot.Rendered{Template: crestTplDropZone7}
 			}
 			crestD1[1] = crest.Stringify(d.F.Upload.FileName)
 			crestD1[2] = nil
@@ -146,22 +357,26 @@ func (d DropZone) RenderSlots(crestTrack *slot.Track) slot.Rendered {
 				crestP2 := crestP1 + "2."
 				_ = crestP2
 				crestD2[0] = crest.AttrValue(d.F.Upload.Preview)
-				crestD1[2] = &slot.Rendered{Template: crestTplDropZone2, Dynamic: crestD2}
+				crestD1[2] = &slot.Rendered{Template: crestTplDropZone8, Dynamic: crestD2}
 			}
-			crestD0[3] = &slot.Rendered{Template: crestTplDropZone3, Dynamic: crestD1}
+			crestD0[3] = &slot.Rendered{Template: crestTplDropZone9, Dynamic: crestD1}
+		} else {
+			crestD1 := map[int]any{}
+			crestP1 := crestP0 + "3."
+			_ = crestP1
+			crestD1[0] = crest.AttrValue(d.F.ID)
+			crestD1[1] = crest.AttrValue(d.F.ID)
+			crestD1[2] = crest.AttrValue(d.F.Upload.Accept)
+			crestD1[3] = crest.AttrValue(d.F.Upload.Multiple)
+			crestD1[4] = nil
+			if d.F.Upload.Multiple {
+				crestD1[4] = &slot.Rendered{Template: crestTplDropZone10}
+			} else {
+				crestD1[4] = &slot.Rendered{Template: crestTplDropZone11}
+			}
+			crestD1[5] = crest.Stringify(d.F.Upload.Hint)
+			crestD0[3] = &slot.Rendered{Template: crestTplDropZone12, Dynamic: crestD1}
 		}
 	}
-	if crestTrack.Dirty("F") {
-		crestD0[4] = crest.AttrValue(d.F.ID)
-	}
-	if crestTrack.Dirty("F") {
-		crestD0[5] = crest.AttrValue(d.F.ID)
-	}
-	if crestTrack.Dirty("F") {
-		crestD0[6] = crest.AttrValue(d.F.Upload.Accept)
-	}
-	if crestTrack.Dirty("F") {
-		crestD0[7] = crest.Stringify(d.F.Upload.Hint)
-	}
-	return slot.Rendered{Template: crestTplDropZone4, Dynamic: crestD0, Signals: nil, Handlers: nil}
+	return slot.Rendered{Template: crestTplDropZone13, Dynamic: crestD0, Signals: nil, Handlers: nil}
 }

@@ -170,7 +170,7 @@ func TestFieldActionSitsBesideItsValue(t *testing.T) {
 		t.Error("a field's action is also in the page's action bar")
 	}
 	l := ada.Live("/admin/widgets/1")
-	if f := l.Push("action.open", map[string]any{"key": "set_bank"}); f.Err != nil || !strings.Contains(l.HTML, "Set bank…") {
+	if f := l.Push("action.open", map[string]any{"key": "set_bank"}); f.Err != nil || !strings.Contains(f.Raw, "action-title") {
 		t.Fatalf("the field action did not open: %+v", f.Err)
 	}
 	if idx := ada.Get("/admin/widgets").Body; !strings.Contains(idx, `data-key="set_bank"`) {

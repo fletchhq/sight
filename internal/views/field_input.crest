@@ -61,7 +61,7 @@
   {else if f.F.Kind == "belongsto"}
   <input type="hidden" name={f.F.Name} value={f.F.Value}>
   <BelongsOne c={f.F.Combo} id={f.F.ID} />
-  {else if f.F.Kind == "file" || f.F.Kind == "image"}
+  {else if f.F.Kind == "file" || f.F.Kind == "image" || f.F.Kind == "files" || f.F.Kind == "images"}
   <DropZone f={f.F} />
   {else if f.F.Kind == "date"}
   <input type="date" id={f.F.ID} name={f.F.Name} value={f.F.Value} class="mono" aria-invalid={f.F.Error != ""}>

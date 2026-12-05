@@ -575,7 +575,8 @@
 
     // adminUpload asks the server where to send a file (upload.begin), sends
     // it there, and finishes with the token (upload.done). The server
-    // names the key; the browser never does.
+    // names the key; the browser never does. A multiple field takes the
+    // files it is given one after another.
     Alpine.data("adminUpload", function () {
       return {
         busy: false,
@@ -585,6 +586,8 @@
         failed: false,
         message: "",
         file: null,
+        sending: false,
+        queue: [],
         init: function () {
           var self = this;
           var field = this.$root.getAttribute("data-field");
@@ -595,33 +598,64 @@
         get dzClass() {
           return this.over_ ? "is-over" : "";
         },
+        // busyAlone shows the bar under the zone unless the upload has a
+        // tile among a multiple field's files.
+        get busyAlone() {
+          return this.busy && !this.$root.querySelector(".dz-items");
+        },
+        multiple: function () {
+          return this.$root.hasAttribute("data-multiple");
+        },
         over: function () {
           this.over_ = true;
         },
         leave: function () {
           this.over_ = false;
         },
+        take: function (files) {
+          if (!files || !files.length) return;
+          var list = Array.prototype.slice.call(files, 0, this.multiple() ? files.length : 1);
+          this.queue = this.queue.concat(list);
+          if (!this.busy) this.next();
+        },
         drop: function (e) {
           this.over_ = false;
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) this.start(e.dataTransfer.files[0]);
+          if (e.dataTransfer) this.take(e.dataTransfer.files);
         },
         pick: function (e) {
-          if (e.target.files && e.target.files[0]) this.start(e.target.files[0]);
+          this.take(e.target.files);
           e.target.value = "";
         },
-        start: function (file) {
+        next: function () {
+          var file = this.queue.shift();
+          if (!file) return;
+          var self = this;
           this.file = file;
+          this.sending = false;
           this.failed = false;
           this.busy = true;
           this.pct = 0;
           this.status = "Preparing…";
-          this.$fletch.push("upload.begin", { field: this.$root.getAttribute("data-field"), type: file.type, size: file.size });
+          this.$fletch.call("upload.begin", { field: this.$root.getAttribute("data-field"), type: file.type, size: file.size }).then(
+            function () {
+              // The server answers a file it refuses with the field's
+              // error instead of admin:upload.
+              if (!self.sending) self.reset();
+            },
+            function () {
+              self.fail("The upload could not start.");
+            }
+          );
+        },
+        reset: function () {
+          this.busy = false;
+          this.file = null;
+          this.queue = [];
         },
         fail: function (msg) {
-          this.busy = false;
+          this.reset();
           this.failed = true;
           this.message = msg;
-          this.file = null;
         },
         send: function (d) {
           var self = this;
@@ -633,6 +667,7 @@
             this.fail("The upload could not start.");
             return;
           }
+          this.sending = true;
           xhr.open(d.method || "PUT", url.href);
           var headers = d.headers || {};
           Object.keys(headers).forEach(function (k) {
@@ -656,6 +691,7 @@
                 function () {
                   self.busy = false;
                   self.file = null;
+                  self.next();
                 },
                 function () {
                   self.fail("The file was not accepted.");
@@ -672,6 +708,9 @@
         },
         clear: function () {
           this.$fletch.push("upload.clear", { field: this.$root.getAttribute("data-field") });
+        },
+        remove: function (e) {
+          this.$fletch.push("upload.clear", { field: this.$root.getAttribute("data-field"), key: e.currentTarget.getAttribute("data-key") });
         },
       };
     });

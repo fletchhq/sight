@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -37,7 +38,10 @@ type route struct {
 	id     string
 	action string
 	field  string
-	page   *pageDef
+	// index is the file of a Files or Images field a file route names,
+	// or -1.
+	index int
+	page  *pageDef
 }
 
 func (r route) perm() rbac.Permission {
@@ -400,7 +404,12 @@ func (p *Panel) resolve(segs []string) (route, bool) {
 		case "actions":
 			return route{view: "action", res: res, id: segs[1], action: segs[3]}, true
 		case "files":
-			return route{view: "file", res: res, id: segs[1], field: segs[3]}, true
+			return route{view: "file", res: res, id: segs[1], field: segs[3], index: -1}, true
+		}
+	case 5:
+		n, err := strconv.Atoi(segs[4])
+		if segs[2] == "files" && err == nil && n >= 0 && strconv.Itoa(n) == segs[4] {
+			return route{view: "file", res: res, id: segs[1], field: segs[3], index: n}, true
 		}
 	}
 	return route{}, false
@@ -888,8 +897,8 @@ func (p *Panel) formEvent(ctx context.Context, c *live.Ctx, h formHandle, name s
 		return nil, "", c.PushEvent("admin:preview", map[string]string{"field": in.Field, "html": html})
 	case "upload.begin", "upload.done", "upload.clear", "belongs.search", "belongs.pick":
 		var in struct {
-			Field, Type, Token, Q, ID string
-			Size                      int64
+			Field, Type, Token, Q, ID, Key string
+			Size                           int64
 		}
 		if json.Unmarshal(payload, &in) != nil {
 			return nil, "", errors.New("sight: bad event payload")
@@ -905,7 +914,7 @@ func (p *Panel) formEvent(ctx context.Context, c *live.Ctx, h formHandle, name s
 		case "upload.done":
 			err = h.finishUpload(ctx, in.Field, in.Token)
 		case "upload.clear":
-			err = h.clearUpload(ctx, in.Field)
+			err = h.clearUpload(ctx, in.Field, in.Key)
 		case "belongs.search":
 			err = h.search(ctx, in.Field, in.Q)
 		case "belongs.pick":

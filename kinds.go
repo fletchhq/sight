@@ -38,6 +38,8 @@ const (
 	kindBelongsTo   = "belongsto"
 	kindFile        = "file"
 	kindImage       = "image"
+	kindFiles       = "files"
+	kindImages      = "images"
 )
 
 func first(raw []string) string {

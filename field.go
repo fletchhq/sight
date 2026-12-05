@@ -167,10 +167,10 @@ func (m *fieldMeta) fullWidth() bool {
 		return m.span >= 2
 	}
 	switch m.kind {
-	case kindTextarea, kindMarkdown, kindJSON, kindKeyValue:
+	case kindTextarea, kindMarkdown, kindJSON, kindKeyValue, kindFiles, kindImages:
 		return true
 	}
-	return m.multiple
+	return false
 }
 
 func (m *fieldMeta) displayLabel() string {
