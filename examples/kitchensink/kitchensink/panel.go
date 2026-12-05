@@ -14,7 +14,7 @@ var Roles = []rbac.Role{
 	{Name: "owner", Permissions: []rbac.Permission{"*"}},
 	{Name: "viewer", Permissions: []rbac.Permission{
 		"admin:access", "components:view",
-		"sink:list", "sink:view", "note:list", "note:view", "tag:list", "tag:view",
+		"sink:list", "sink:view", "note:list", "note:view", "article:list", "article:view", "tag:list", "tag:view",
 		"user:list", "user:view", "order:list", "order:view", "product:list", "product:view",
 		"category:list", "category:view", "activity:list", "activity:view",
 	}},
@@ -34,6 +34,7 @@ func NewPanel(db *sql.DB, opts ...sight.PanelOption) (*sight.Panel, error) {
 		sight.WithTxAudit(sight.SQLAudit),
 		sight.WithNav(sight.Group("Kitchen Sink", "box"), sight.Group("Catalog", "package"), sight.Group("People", "users")),
 		sight.WithDashboard(Metrics()...),
+		sight.WithTheme(sight.Theme{Stylesheets: []string{ContentCSSPath}}),
 	}
 	p := sight.New("admin", append(base, opts...)...)
 	cats, users, tags, notes := CategoryResource(), UserResource(), TagResource(), NoteResource()
@@ -47,7 +48,7 @@ func NewPanel(db *sql.DB, opts ...sight.PanelOption) (*sight.Panel, error) {
 		sight.Icon("search"), sight.Can("sink:view")))
 	noteFields(notes, items)
 	if err := p.Register(
-		items, notes,
+		items, notes, ArticleResource(),
 		sight.CustomPage("components", "Components", func() live.Component { return &ComponentsPage{} },
 			sight.InGroup("Kitchen Sink"), sight.Icon("layout-dashboard"), sight.NavOrder(2), sight.Can("components:view")),
 		products, cats, tags,

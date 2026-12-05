@@ -91,6 +91,15 @@ CREATE TABLE sink_notes (
   pinned BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMP NOT NULL
 );
+CREATE TABLE articles (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  teaser TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  body_html TEXT NOT NULL DEFAULT '',
+  legal TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMP NOT NULL
+);
 CREATE TABLE fletch_audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   occurred_at TIMESTAMP NOT NULL,
@@ -211,6 +220,9 @@ func Seed(ctx context.Context, db nock.DB, now time.Time) error {
 		if err := exec(nock.Insert(SinkItemTags).Values(SinkTagItem.Set(pair[0]), SinkTagTag.Set(pair[1]))); err != nil {
 			return err
 		}
+	}
+	if err := seedArticles(exec, now); err != nil {
+		return err
 	}
 	for i, n := range []struct {
 		item int64

@@ -1,0 +1,29 @@
+/* The kitchen sink's own content styles. The rich text renderers put these
+   classes on the content (see ContentClasses), in the editor and on the
+   detail page alike, so both show the same typography. Teal marks every
+   styled element, which makes a missing class easy to spot. */
+.ks-h2, .ks-h3, .ks-h4 { margin: 1.2em 0 0.45em; color: light-dark(#0f766e, #5eead4); letter-spacing: -0.01em; line-height: 1.25; }
+.ks-h2 { font-size: 1.35em; padding-bottom: 0.25em; border-bottom: 2px solid light-dark(#ccfbf1, #134e4a); }
+.ks-h3 { font-size: 1.15em; }
+.ks-h4 { font-size: 1em; text-transform: uppercase; letter-spacing: 0.05em; }
+.ks-p { margin: 0 0 0.85em; }
+.ks-link { color: light-dark(#0f766e, #5eead4); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: light-dark(#99f6e4, #115e59); }
+.ks-strong { font-weight: 700; color: light-dark(#134e4a, #ccfbf1); }
+.ks-em { font-style: italic; }
+.ks-u { text-decoration: underline wavy light-dark(#14b8a6, #2dd4bf); text-underline-offset: 3px; }
+.ks-del { color: light-dark(#71717a, #a1a1aa); }
+.ks-quote { margin: 1em 0; padding: 0.6em 1em; border-left: 4px solid #14b8a6; border-radius: 0 6px 6px 0; background: light-dark(#f0fdfa, #0f2a28); color: inherit; }
+.ks-list { padding-left: 1.4em; }
+.ks-list > li::marker { color: #14b8a6; font-weight: 600; }
+.ks-tasks { padding-left: 0.3em; list-style: none; }
+.ks-pre { padding: 0.8em 1em; border-radius: 8px; background: light-dark(#042f2e, #021716); color: #ccfbf1; overflow-x: auto; }
+.ks-code { padding: 0.1em 0.35em; border-radius: 4px; background: light-dark(#ccfbf1, #134e4a); color: light-dark(#134e4a, #ccfbf1); }
+.ks-pre .ks-code, .ks-pre code { padding: 0; background: none; color: inherit; }
+.ks-img { max-width: 100%; height: auto; border: 3px solid #99f6e4; border-radius: 8px; }
+.ks-rule { margin: 1.4em 0; border: 0; border-top: 2px dashed #5eead4; }
+.ks-table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+.ks-th { padding: 0.45em 0.7em; background: light-dark(#ccfbf1, #134e4a); color: light-dark(#134e4a, #ccfbf1); font-weight: 600; border: 1px solid light-dark(#99f6e4, #115e59); }
+.ks-td { padding: 0.45em 0.7em; border: 1px solid light-dark(#99f6e4, #115e59); }
+.ks-left { text-align: left; }
+.ks-center { text-align: center; }
+.ks-right { text-align: right; }

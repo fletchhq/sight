@@ -48,6 +48,8 @@ func NewApp(ctx context.Context, db *sqlite.DB, cfg Config) (*fletch.App, error)
 		fletch.WithImageOptions(images.WithAuthorizer(sight.ImageAuthorizer(nil))))
 	RegisterJobs(app.Quiver())
 	app.Use(append(cfg.Middleware, csrf)...)
+	app.Router().Mount(MediaBase, MediaHandler(store))
+	app.Router().Handle(http.MethodGet, ContentCSSPath, http.HandlerFunc(ServeContentCSS))
 	if err := fletch.MountAdmin(app, panel); err != nil {
 		return nil, err
 	}

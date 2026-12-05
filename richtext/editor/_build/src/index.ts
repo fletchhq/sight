@@ -32,6 +32,7 @@ import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { type ClientConfig, clampHeading } from "./config";
 import { type Codec, cleanPastedHTML, createCodec } from "./core";
 import "./editor.css";
+import { registerWidget } from "./widget";
 
 export interface MountOptions {
   // config is the ClientConfig object, or its JSON (the data-config value).
@@ -44,6 +45,11 @@ export interface MountOptions {
   readOnly?: boolean;
   attributes?: Record<string, string>;
   onChange?: (value: string) => void;
+  // onUpdate runs after every transaction, edits and selection moves alike.
+  onUpdate?: () => void;
+  // onFiles receives image files pasted or dropped into the content; it
+  // returns true when it takes them.
+  onFiles?: (files: File[]) => boolean;
 }
 
 export interface RichTextEditor {
@@ -361,6 +367,10 @@ export function mount(root: HTMLElement, opts: MountOptions): RichTextEditor {
   if (opts.placeholder) plugins.push(placeholderPlugin(opts.placeholder));
 
   const makeState = (doc: PMNode) => EditorState.create({ doc, plugins });
+  const takeFiles = (dt: DataTransfer | null): boolean => {
+    const files = Array.from(dt?.files ?? []).filter((f) => f.type.startsWith("image/"));
+    return files.length > 0 && !readOnly && !!opts.onFiles?.(files);
+  };
 
   const view: EditorView = new EditorView(root, {
     state: makeState(load(original)),
@@ -372,8 +382,11 @@ export function mount(root: HTMLElement, opts: MountOptions): RichTextEditor {
       ...(opts.attributes ?? {}),
     },
     transformPastedHTML: cleanPastedHTML,
+    handlePaste: (_v, e) => takeFiles(e.clipboardData),
+    handleDrop: (_v, e) => takeFiles((e as DragEvent).dataTransfer),
     dispatchTransaction(tr) {
       view.updateState(view.state.apply(tr));
+      opts.onUpdate?.();
       if (!tr.docChanged) return;
       dirty = true;
       current = serialize(view.state.doc);
@@ -403,6 +416,7 @@ export function mount(root: HTMLElement, opts: MountOptions): RichTextEditor {
       current = value;
       dirty = false;
       view.updateState(makeState(load(value)));
+      opts.onUpdate?.();
     },
     setReadOnly(value: boolean) {
       readOnly = value;
@@ -466,3 +480,4 @@ declare global {
 }
 
 window.SightRichText = { mount, version: "0.1.0" };
+registerWidget(mount);

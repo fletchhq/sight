@@ -241,11 +241,12 @@ export function buildSchema(cfg: ClientConfig): Schema {
       parseDOM: [
         {
           tag: "img[src]",
-          getAttrs: (dom: HTMLElement) => ({
-            src: dom.getAttribute("src"),
-            alt: dom.getAttribute("alt") || "",
-            title: dom.getAttribute("title"),
-          }),
+          // Pasted data: and blob: images never reach the server; files go
+          // through the upload flow instead.
+          getAttrs: (dom: HTMLElement) =>
+            /^\s*(data|blob):/i.test(dom.getAttribute("src") || "")
+              ? false
+              : { src: dom.getAttribute("src"), alt: dom.getAttribute("alt") || "", title: dom.getAttribute("title") },
         },
       ],
       toDOM: (node) => {

@@ -29,15 +29,20 @@
       "gzip": 1527,
       "sha256": "72ed725e48d3251aad34462376a9e74370a7162e6fb5d0bd2c6ffb71586d0ec3"
     },
+    "icons.svg": {
+      "bytes": 7132,
+      "gzip": 1143,
+      "sha256": "ca8ffcd96ea539e70ad2724276934da7ca6ab2f43a640597e4d4d6d38d3bbb1d"
+    },
     "sight-richtext.min.css": {
-      "bytes": 3124,
-      "gzip": 1088,
-      "sha256": "58406359e95289b911423de5bbe18cabc4896eb1369f9d6afa6982d7546f2b2a"
+      "bytes": 11441,
+      "gzip": 2794,
+      "sha256": "a18a08b3409440b1196732c7e854dc6eec803e94ed6a8083516ae091db43dea7"
     },
     "sight-richtext.min.js": {
-      "bytes": 353064,
-      "gzip": 112684,
-      "sha256": "3d94e66d9b1ff22febb2a1b7f4e6bb36cd69f9bac2d4a5f27202b2a5b9d643c5"
+      "bytes": 366606,
+      "gzip": 117752,
+      "sha256": "cf14a28111c547898430e35031533e4fb03138940d786f742514174ce27bc0a8"
     },
     "sight-richtext.min.js.LEGAL.txt": {
       "bytes": 148,
