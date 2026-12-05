@@ -23,12 +23,12 @@ a.quiver-id:hover { text-decoration: underline; text-underline-offset: 3px; }
 .quiver-count { color: var(--admin-ink); text-decoration: none; }
 .quiver-count:hover { text-decoration: underline; text-underline-offset: 3px; }
 .quiver-count.danger { color: var(--admin-danger); font-weight: 600; }
-.quiver-section { display: grid; gap: 10px; }
+.quiver-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .quiver-h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--admin-ink); }
 .quiver-notice .empty { padding: 28px 16px; }
 .quiver-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .quiver-detail .kv dd { overflow-wrap: anywhere; }
-.quiver-payload, .quiver-meta { display: grid; gap: 10px; }
+.quiver-payload, .quiver-meta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .quiver-note { margin: 0; color: var(--admin-muted); font-size: 13px; }
 .quiver-pre { margin: 0; padding: 12px 14px; max-height: 520px; overflow: auto; border: 1px solid var(--admin-hairline); border-radius: var(--admin-radius-sm); background: var(--admin-sunken); color: var(--admin-ink); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .quiver-error { color: var(--admin-danger); }
