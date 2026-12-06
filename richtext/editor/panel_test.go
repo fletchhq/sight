@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/richtext"
-	"github.com/fletchhq/sight/richtext/editor"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/sight/richtext"
+	"fletch.page/sight/richtext/editor"
+	"fletch.page/sight/sighttest"
+	"fletch.page/storage"
 )
 
 type post struct {

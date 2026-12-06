@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight"
 )
 
 type testPlugin struct {

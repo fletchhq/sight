@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/crest"
+	"fletch.page/sight/ui"
 )
 
 func render(t *testing.T, c crest.Component) string {

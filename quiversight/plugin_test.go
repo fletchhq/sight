@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/quiversight"
+	"fletch.page/audit"
+	"fletch.page/quiver"
+	"fletch.page/sight"
+	"fletch.page/sight/quiversight"
 )
 
 const (

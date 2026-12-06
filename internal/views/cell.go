@@ -1,6 +1,6 @@
 package views
 
-import "github.com/fletchhq/fletch/crest"
+import "fletch.page/crest"
 
 // CellView renders one Cell.
 type CellView struct {

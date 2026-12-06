@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/sight/internal/assets"
+	"fletch.page/crest"
+	"fletch.page/sight/internal/assets"
 )
 
 // Widget replaces the input and the display of a string field, such as a

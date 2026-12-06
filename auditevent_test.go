@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight"
+	"fletch.page/audit"
+	"fletch.page/live"
+	"fletch.page/sight"
 )
 
 // auditPage records a failed export with AuditEvent on "fail".

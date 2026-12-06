@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/sight"
 )
 
 var (

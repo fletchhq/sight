@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
+	"fletch.page/storage"
 )
 
 // galleryRepo is widgetRepo that also saves the gallery and doc fields,

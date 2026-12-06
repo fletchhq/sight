@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/sight/internal/views"
 )
 
 // SectionDef is a titled group of a resource's fields: a card on the create

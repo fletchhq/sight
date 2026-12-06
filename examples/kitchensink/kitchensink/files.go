@@ -9,7 +9,7 @@ import (
 	"image/png"
 	"strings"
 
-	"github.com/fletchhq/fletch/storage"
+	"fletch.page/storage"
 )
 
 // The storage keys of the files seeded on the first kitchen sink item, so

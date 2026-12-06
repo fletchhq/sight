@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 type note struct {

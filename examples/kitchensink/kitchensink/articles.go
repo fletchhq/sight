@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/richtext"
-	"github.com/fletchhq/sight/richtext/editor"
+	"fletch.page/nock"
+	"fletch.page/sight"
+	"fletch.page/sight/richtext"
+	"fletch.page/sight/richtext/editor"
+	"fletch.page/storage"
 )
 
 var (

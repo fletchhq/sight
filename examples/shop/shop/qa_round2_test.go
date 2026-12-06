@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 func TestFailedFallbackEnqueueLeavesNoRefund(t *testing.T) {

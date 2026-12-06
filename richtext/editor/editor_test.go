@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/richtext"
-	"github.com/fletchhq/sight/richtext/editor"
+	"fletch.page/sight"
+	"fletch.page/sight/richtext"
+	"fletch.page/sight/richtext/editor"
 )
 
 var (

@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/live/client"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 	"github.com/coder/websocket"
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/live/client"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
 )
 
 var textareaRE = regexp.MustCompile(`(?s)<textarea[^>]*name="notes"[^>]*>(.*?)</textarea>`)

@@ -76,4 +76,4 @@ Use `light-dark()` so a plugin follows the light and dark themes. The panel's st
 
 ## First-party plugins
 
-- **`github.com/fletchhq/sight/quiversight`** (`PluginID: "quiver"`): manages a Quiver job queue from a Sight panel — dashboard job-count metrics, a jobs inspector with state/queue/kind filters and detail view, queues with pause/resume, and schedules with run-now, all RBAC-gated and audited. See [quiversight.md](quiversight.md).
+- **`fletch.page/sight/quiversight`** (`PluginID: "quiver"`): manages a Quiver job queue from a Sight panel — dashboard job-count metrics, a jobs inspector with state/queue/kind filters and detail view, queues with pause/resume, and schedules with run-now, all RBAC-gated and audited. See [quiversight.md](quiversight.md).

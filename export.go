@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
 )
 
 // errExportTooBig means an export matches more rows than WithExportLimit.

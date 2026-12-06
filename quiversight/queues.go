@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/live"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // QueueAction names the queue a pause or resume button acts on.

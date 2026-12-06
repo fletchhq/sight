@@ -7,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
+	"fletch.page/auth/rbac"
+	"fletch.page/crest"
+	"fletch.page/live"
+	"fletch.page/nock"
+	"fletch.page/sight"
 )
 
 // Roles of the back office.

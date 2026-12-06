@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
+	"fletch.page/nock"
+	"fletch.page/sight"
 )
 
 // Activity is a row of the audit log.

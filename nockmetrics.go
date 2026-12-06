@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/nock"
 )
 
 // metricCTE names the query a metric helper measures. The helpers wrap the

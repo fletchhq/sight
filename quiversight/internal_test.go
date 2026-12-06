@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/quiver"
+	"fletch.page/audit"
+	"fletch.page/quiver"
 )
 
 type job struct{ N int }

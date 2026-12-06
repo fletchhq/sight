@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/quiver"
+	"fletch.page/sight/internal/views"
 )
 
 // Result is what an action returns to the user.

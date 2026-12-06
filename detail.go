@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/audit"
+	"fletch.page/nock"
+	"fletch.page/sight/internal/views"
 )
 
 type detailResult struct {

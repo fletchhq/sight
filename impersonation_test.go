@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 // impWorld is a world signed in through a real SessionCookie, with test

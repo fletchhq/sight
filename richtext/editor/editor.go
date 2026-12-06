@@ -19,10 +19,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/richtext"
+	"fletch.page/crest"
+	"fletch.page/sight"
+	"fletch.page/sight/richtext"
+	"fletch.page/storage"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )

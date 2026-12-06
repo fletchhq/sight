@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
 )
 
 type subjectEntry struct {

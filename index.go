@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/nock"
+	"fletch.page/sight/internal/views"
 )
 
 const maxSortKeys = 3

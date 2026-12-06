@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/crest/slot"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/crest/slot"
+	"fletch.page/live"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 var pageTpl = slot.Template{

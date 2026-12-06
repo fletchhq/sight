@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
 )
 
 // PageOption configures a custom page: InGroup, Icon, NavOrder, NavBadge,

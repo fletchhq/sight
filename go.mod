@@ -1,21 +1,21 @@
-module github.com/fletchhq/sight
+module fletch.page/sight
 
 go 1.27
 
 require (
+	fletch.page/alpine v0.5.0
+	fletch.page/audit v0.5.0
+	fletch.page/auth v0.5.0
+	fletch.page/auth/rbac v0.5.0
+	fletch.page/crest v0.5.0
+	fletch.page/images v0.5.0
+	fletch.page/live v0.5.0
+	fletch.page/nock v0.5.0
+	fletch.page/pubsub v0.5.0
+	fletch.page/quiver v0.5.0
+	fletch.page/router v0.5.0
+	fletch.page/storage v0.5.0
 	github.com/coder/websocket v1.8.15
-	github.com/fletchhq/fletch/alpine v0.3.0
-	github.com/fletchhq/fletch/audit v0.3.0
-	github.com/fletchhq/fletch/auth v0.3.0
-	github.com/fletchhq/fletch/auth/rbac v0.3.0
-	github.com/fletchhq/fletch/crest v0.3.0
-	github.com/fletchhq/fletch/images v0.3.0
-	github.com/fletchhq/fletch/live v0.3.0
-	github.com/fletchhq/fletch/nock v0.3.0
-	github.com/fletchhq/fletch/pubsub v0.3.0
-	github.com/fletchhq/fletch/quiver v0.3.0
-	github.com/fletchhq/fletch/router v0.3.0
-	github.com/fletchhq/fletch/storage v0.3.0
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/net v0.63.0

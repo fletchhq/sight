@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/nock/diff"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/nock/diff"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 func TestMemoryState(t *testing.T) {

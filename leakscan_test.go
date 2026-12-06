@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 // spyT records LeakScan's failures instead of failing the test.

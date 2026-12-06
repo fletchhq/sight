@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fletchhq/fletch/quiver"
+	"fletch.page/quiver"
 )
 
 // The job kinds of the demo queue.

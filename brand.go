@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // Brand is the identity a panel shows: the app's, never Fletch's.

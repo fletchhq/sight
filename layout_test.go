@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/sight"
+	"fletch.page/sight"
 )
 
 // reasonRepo is widgetRepo that keeps the write-only reason a save sends.

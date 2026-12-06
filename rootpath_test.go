@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight"
+	"fletch.page/sight"
 )
 
 // urlValues finds the URLs of a page or a Live frame: link, script, and

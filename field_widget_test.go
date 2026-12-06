@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/crest"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
+	"fletch.page/storage"
 )
 
 // pad is a widget whose markup is asterisks and upload keys: Text drops

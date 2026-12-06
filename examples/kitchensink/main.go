@@ -18,10 +18,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/sight/examples/kitchensink/kitchensink"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock/sqlite"
+	"fletch.page/sight/examples/kitchensink/kitchensink"
 )
 
 type demoAuth struct{}

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/sight"
+	"fletch.page/sight"
 )
 
 // StateStoreSuite checks a StateStore against the contract admin relies on.

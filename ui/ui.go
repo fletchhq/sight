@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // Card is a raised panel with an optional uppercase title and actions.

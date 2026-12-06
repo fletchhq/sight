@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 func wantStatus(t *testing.T, got, want int, body string) {

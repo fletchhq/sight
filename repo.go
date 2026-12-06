@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/nock"
 )
 
 // Repository is what a resource reads through. Writes, streaming, and option

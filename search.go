@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight/internal/views"
 )
 
 const (

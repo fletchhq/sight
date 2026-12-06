@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/nock"
 )
 
 // NockOption configures a NockRepository.

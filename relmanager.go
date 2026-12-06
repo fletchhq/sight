@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight/internal/views"
 )
 
 // relManager is the relation managers of one parent record on its detail

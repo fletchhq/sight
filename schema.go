@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/schema"
+	"fletch.page/nock"
+	"fletch.page/nock/schema"
 )
 
 // Tables are the tables NockState uses. Add them to the app's

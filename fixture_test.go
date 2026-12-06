@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
 )
 
 // order is a read-only resource over a custom repository, scoped by the

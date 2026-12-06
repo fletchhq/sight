@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
+	"fletch.page/nock"
+	"fletch.page/sight"
 )
 
 // liveOrders are the orders that count toward revenue: every order but

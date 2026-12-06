@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/diff"
-	"github.com/fletchhq/sight"
+	"fletch.page/nock"
+	"fletch.page/nock/diff"
+	"fletch.page/sight"
 )
 
 // Schema returns the DDL for d. The audit table has the columns of

@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/richtext"
+	"fletch.page/crest"
+	"fletch.page/sight"
+	"fletch.page/sight/richtext"
 )
 
 // tool is how a toolbar button looks: its label, icon, and shortcut as

@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page/sight/sighttest"
 	"github.com/coder/websocket"
-	"github.com/fletchhq/sight/sighttest"
 )
 
 // TestKitchenSinkInBrowser loads every page in headless Chrome under the

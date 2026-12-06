@@ -8,10 +8,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/pubsub"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/live"
+	"fletch.page/pubsub"
+	"fletch.page/quiver"
+	"fletch.page/sight/internal/views"
 )
 
 const (

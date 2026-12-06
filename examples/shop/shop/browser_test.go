@@ -19,14 +19,14 @@ import (
 	"testing"
 	"time"
 
+	"fletch.page"
+	"fletch.page/nock"
+	"fletch.page/nock/sqlite"
+	"fletch.page/router/secure"
+	"fletch.page/sight"
+	"fletch.page/sight/examples/shop/shop"
+	"fletch.page/sight/sighttest"
 	"github.com/coder/websocket"
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/examples/shop/shop"
-	"github.com/fletchhq/sight/sighttest"
 )
 
 // TestStrictCSPInBrowser loads every Phase 1 view in headless Chrome under

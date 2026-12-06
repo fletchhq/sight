@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/auth/rbac"
+	"fletch.page/crest"
+	"fletch.page/sight/ui"
 )
 
 // Range is the period a metric is computed over: [From, To) in the

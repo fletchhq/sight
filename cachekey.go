@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth/rbac"
+	"fletch.page/auth/rbac"
 )
 
 // subjectKey identifies whose view a cached value belongs to. Metrics and

@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/nock"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 func touch(ctx context.Context, ids []int64, set ...nock.Assignment) error {

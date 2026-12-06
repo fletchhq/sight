@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/sight/internal/views"
 )
 
 // Input is one typed input of an action's dialog. Its pointer accessor both

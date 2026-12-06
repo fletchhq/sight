@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/crest"
 )
 
 const impersonationExit = "/_impersonation/exit"

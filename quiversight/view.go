@@ -12,8 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // maxPayload is how much of a job's payload the detail view shows.

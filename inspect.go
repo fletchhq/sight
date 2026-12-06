@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// The inspect types mirror the admin types of github.com/fletchhq/fletch/ax
+// The inspect types mirror the admin types of fletch.page/ax
 // field for field, JSON tag for tag; admin does not import ax, and the root
 // module decodes InspectJSON into ax.AdminPanelInspect.
 

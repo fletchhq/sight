@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight/examples/kitchensink/kitchensink"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/quiver"
+	"fletch.page/sight/examples/kitchensink/kitchensink"
+	"fletch.page/sight/sighttest"
 )
 
 var jobLinkRE = regexp.MustCompile(`/admin/pages/quiver-job\?id=([0-9a-f]+)`)

@@ -9,9 +9,9 @@ import (
 	"maps"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/nock"
 )
 
 type ctxKey int

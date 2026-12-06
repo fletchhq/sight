@@ -8,10 +8,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 var (

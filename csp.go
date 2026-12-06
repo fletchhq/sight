@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/fletchhq/fletch/images"
-	"github.com/fletchhq/fletch/storage"
+	"fletch.page/images"
+	"fletch.page/storage"
 )
 
 // CSPSources returns the sources a panel needs beyond 'self', by CSP

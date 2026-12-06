@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
 )
 
 var keyRE = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)

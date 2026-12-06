@@ -8,16 +8,16 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/diff"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/testkit"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/examples/shop/shop"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/nock/diff"
+	"fletch.page/nock/sqlite"
+	"fletch.page/sight"
+	"fletch.page/sight/examples/shop/shop"
+	"fletch.page/sight/sighttest"
+	"fletch.page/testkit"
 )
 
 // racyDB commits another writer's update to product 1 right after the

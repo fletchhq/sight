@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/quiver"
+	"fletch.page/auth/rbac"
+	"fletch.page/quiver"
 )
 
 var handlerAttr = regexp.MustCompile(`\son[a-z]+\s*=`)

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/fletchhq/sight/richtext"
+	"fletch.page/sight/richtext"
 )
 
 func seed(f *testing.F) {

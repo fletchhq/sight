@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight/internal/views"
 )
 
 type resourceMeta struct {

@@ -23,9 +23,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/images"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/images"
+	"fletch.page/sight/internal/views"
+	"fletch.page/storage"
 )
 
 // Upload configures a File or Image field. Keys are minted by the server

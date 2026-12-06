@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/images"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/quiversight"
+	"fletch.page"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/images"
+	"fletch.page/nock/sqlite"
+	"fletch.page/quiver"
+	"fletch.page/sight"
+	"fletch.page/sight/quiversight"
+	"fletch.page/storage"
 )
 
 // Config is what NewApp needs besides the database.

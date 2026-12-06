@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/sight/internal/views"
 )
 
 type cellData = views.Cell

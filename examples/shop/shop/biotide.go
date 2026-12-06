@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/nock"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // bioTideSchema is the DDL of the partner, payout, fulfillment, and

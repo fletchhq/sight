@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/images"
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/auth/rbac"
+	"fletch.page/images"
+	"fletch.page/nock"
 )
 
 func TestCSVCellNeutralizesFormulas(t *testing.T) {

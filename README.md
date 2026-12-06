@@ -51,7 +51,7 @@ cd examples/kitchensink && go run .   # http://127.0.0.1:8080/admin
 
 ## Docs & agent skills
 
-When `github.com/fletchhq/sight` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
+When `fletch.page/sight` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
 
 ## License
 

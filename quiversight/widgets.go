@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // unavailable is the value a count widget reports when the queue cannot

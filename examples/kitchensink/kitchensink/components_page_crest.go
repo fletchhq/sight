@@ -8,12 +8,12 @@ package kitchensink
 
 import (
 	"context"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/crest/slot"
+	"fletch.page/crest"
+	"fletch.page/crest/slot"
 	"io"
 	"strconv"
 
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/sight/ui"
 )
 
 var crestTplComponentsPage0 = slot.Template{

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/live"
+	"fletch.page/nock"
+	"fletch.page/sight"
+	"fletch.page/sight/ui"
 )
 
 var usd = sight.FormatMoney("USD")

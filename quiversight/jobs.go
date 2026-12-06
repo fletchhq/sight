@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/live"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // Lens is one state tab of the jobs page.

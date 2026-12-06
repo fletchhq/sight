@@ -1,8 +1,8 @@
 # Sight
 
-`github.com/fletchhq/sight` builds back-office panels from typed Go definitions. A panel gives you an index with search, multi-column sort, filters, lenses, saved views, column toggles, pagination, and CSV export; a detail view with tabbed relation managers; create and edit forms; typed sync and queued actions; signed-token uploads; pure-SVG dashboard metrics; a `Cmd+K` command palette; and custom pages.
+`fletch.page/sight` builds back-office panels from typed Go definitions. A panel gives you an index with search, multi-column sort, filters, lenses, saved views, column toggles, pagination, and CSV export; a detail view with tabbed relation managers; create and edit forms; typed sync and queued actions; signed-token uploads; pure-SVG dashboard metrics; a `Cmd+K` command palette; and custom pages.
 
-Sight is a standalone module (`github.com/fletchhq/sight`, `package sight`). It requires only Fletch leaf modules and never pulls in root `github.com/fletchhq/fletch` (`depgraph_test.go` enforces it). It builds pure Go with `CGO_ENABLED=0`, has no Node or npm build step, and ships with committed `*_crest.go` views and components. Its API is unfrozen.
+Sight is a standalone module (`fletch.page/sight`, `package sight`). It requires only Fletch leaf modules and never pulls in root `fletch.page` (`depgraph_test.go` enforces it). It builds pure Go with `CGO_ENABLED=0`, has no Node or npm build step, and ships with committed `*_crest.go` views and components. Its API is unfrozen.
 
 Features can be packaged and shared as plugins; see [plugins.md](plugins.md). For rich text rendering, the embedded WYSIWYG editor, and custom string-field widgets, see [richtext.md](richtext.md).
 
@@ -316,7 +316,7 @@ Inter and JetBrains Mono ship embedded as local Latin variable `woff2` subsets (
 - `fletch make admin-page <Name> [--module m] [--panel p] [--record <resource>] [--json]` scaffolds a custom admin `CustomPage`, or a `RecordPage` on `<resource>` with `--record`.
 - `fletch ax inspect admin [--json]` reports mounted panels, resources, fields, filters, lenses, relations, actions, pages, and widgets. It builds the app binary and runs it with `--fletch-inspect`, without starting the server; with no app it prints `[]`. `ax` stays stdlib-only (`Registry.SetAdmin`, `Registry.Admin()`, `InspectReport.Admin`).
 
-When `go.mod` requires `github.com/fletchhq/sight`, `fletch check` runs diagnostics `W0700`–`W0709` automatically (every diagnostic links to `Doc: admin`):
+When `go.mod` requires `fletch.page/sight`, `fletch check` runs diagnostics `W0700`–`W0709` automatically (every diagnostic links to `Doc: admin`):
 
 | Code | Severity | Meaning |
 | --- | --- | --- |
@@ -344,4 +344,4 @@ When `go.mod` requires `github.com/fletchhq/sight`, `fletch check` runs diagnost
 
 ## Plugins
 
-Package reusable back-office features as `sight.Plugin` implementations installed via `sight.WithPlugins(...)` or `panel.Use(...)`; see [plugins.md](plugins.md). For Quiver job-queue inspection and management (running/pending/failed/completed KPIs, jobs list and detail, retry/cancel/delete/purge, queue pause/resume, and schedules), install `github.com/fletchhq/sight/quiversight`; see [quiversight.md](quiversight.md).
+Package reusable back-office features as `sight.Plugin` implementations installed via `sight.WithPlugins(...)` or `panel.Use(...)`; see [plugins.md](plugins.md). For Quiver job-queue inspection and management (running/pending/failed/completed KPIs, jobs list and detail, retry/cancel/delete/purge, queue pause/resume, and schedules), install `fletch.page/sight/quiversight`; see [quiversight.md](quiversight.md).

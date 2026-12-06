@@ -11,10 +11,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight/internal/views"
 )
 
 const maxSelected = 1000

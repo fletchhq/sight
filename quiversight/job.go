@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/quiver"
+	"fletch.page/live"
+	"fletch.page/quiver"
 )
 
 // JobPage shows one stored job: its fields, times, tags, meta, payload,

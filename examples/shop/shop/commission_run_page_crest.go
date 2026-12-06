@@ -8,11 +8,11 @@ package shop
 
 import (
 	"context"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/crest/slot"
+	"fletch.page/crest"
+	"fletch.page/crest/slot"
 	"io"
 
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/sight/ui"
 )
 
 var crestTplCommissionRunPage0 = slot.Template{

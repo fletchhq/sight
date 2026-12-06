@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/sight/sighttest"
 )
 
 var liveMarker = regexp.MustCompile(`<!--/?f\w*-->`)

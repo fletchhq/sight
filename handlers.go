@@ -19,15 +19,15 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/fletchhq/fletch/alpine"
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/sight/internal/assets"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/alpine"
+	"fletch.page/audit"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/crest"
+	"fletch.page/live"
+	"fletch.page/router/secure"
+	"fletch.page/sight/internal/assets"
+	"fletch.page/sight/internal/views"
 )
 
 var urlQueryEscape = url.QueryEscape

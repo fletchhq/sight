@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/live"
+	"fletch.page/nock"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 type item struct {

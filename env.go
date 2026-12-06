@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 )
 
 // renderEnv is what formatting a value needs from the panel.

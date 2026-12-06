@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight/richtext"
+	"fletch.page/sight/richtext"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )

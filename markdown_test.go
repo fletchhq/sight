@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/sight"
+	"fletch.page/crest"
+	"fletch.page/sight"
 )
 
 func markdownWorld(t *testing.T, opts ...sight.PanelOption) *world {

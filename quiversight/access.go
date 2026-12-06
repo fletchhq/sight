@@ -5,11 +5,11 @@ import (
 	"errors"
 	"log/slog"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/quiver"
+	"fletch.page/sight"
 )
 
 // The audit actions of the plugin's changes.

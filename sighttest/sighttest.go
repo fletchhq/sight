@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
 )
 
 // UserHeader carries the user ID that Auth authenticates.

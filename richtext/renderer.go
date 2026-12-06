@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/fletchhq/fletch/crest"
+	"fletch.page/crest"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"

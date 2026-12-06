@@ -13,17 +13,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch"
-	"github.com/fletchhq/fletch/images"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/pubsub"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/examples/shop/shop"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page"
+	"fletch.page/images"
+	"fletch.page/nock"
+	"fletch.page/nock/sqlite"
+	"fletch.page/pubsub"
+	"fletch.page/quiver"
+	"fletch.page/router/secure"
+	"fletch.page/sight"
+	"fletch.page/sight/examples/shop/shop"
+	"fletch.page/sight/sighttest"
+	"fletch.page/storage"
 )
 
 // TestPhase2UIInBrowser drives the filter bar, lenses, saved views, bulk

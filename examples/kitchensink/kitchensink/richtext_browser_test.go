@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/sight/sighttest"
 )
 
 // TestRichTextInBrowser drives both rich text editors of an article in

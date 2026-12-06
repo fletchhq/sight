@@ -9,6 +9,6 @@
 // the public page render the same markup. The editor bundle reads the same
 // configuration from ClientConfig.
 //
-// The package does not import github.com/fletchhq/sight; a public site can
+// The package does not import fletch.page/sight; a public site can
 // render content without linking the admin panel.
 package richtext

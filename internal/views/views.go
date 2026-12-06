@@ -7,9 +7,9 @@ import (
 	"html"
 	"html/template"
 
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight/ui"
+	"fletch.page/crest"
+	"fletch.page/live"
+	"fletch.page/sight/ui"
 )
 
 // Cell is one displayed value. Kind picks the markup: text, pre, mono,

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
 )
 
 // Getter reads a field's value from a row; ok=false means NULL.

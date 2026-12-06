@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/quiversight"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/quiver"
+	"fletch.page/sight"
+	"fletch.page/sight/quiversight"
+	"fletch.page/sight/sighttest"
 )
 
 type mailJob struct {

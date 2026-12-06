@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/sight/internal/views"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/sight/internal/views"
 )
 
 // BelongsTo is a reference to a row of target. Forms pick it with a search

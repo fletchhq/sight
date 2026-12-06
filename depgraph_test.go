@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const fletchRoot = "github.com/fletchhq/fletch"
+const fletchRoot = "fletch.page"
 
 func TestDependsOnFletchLeafModulesOnly(t *testing.T) {
 	cmd := exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}}", "./...")
@@ -38,7 +38,7 @@ func listDeps(t *testing.T, pkg string) []string {
 // Panels that never use the rich text editor must not link it.
 func TestRootDoesNotImportRichtext(t *testing.T) {
 	for _, pkg := range listDeps(t, ".") {
-		if pkg == "github.com/fletchhq/sight/richtext" || strings.HasPrefix(pkg, "github.com/fletchhq/sight/richtext/") {
+		if pkg == "fletch.page/sight/richtext" || strings.HasPrefix(pkg, "fletch.page/sight/richtext/") {
 			t.Errorf("root sight package depends on %s", pkg)
 		}
 	}
@@ -47,7 +47,7 @@ func TestRootDoesNotImportRichtext(t *testing.T) {
 // Panels without a job queue must not link the Quiver plugin.
 func TestRootDoesNotImportQuiversight(t *testing.T) {
 	for _, pkg := range listDeps(t, ".") {
-		if pkg == "github.com/fletchhq/sight/quiversight" || strings.HasPrefix(pkg, "github.com/fletchhq/sight/quiversight/") {
+		if pkg == "fletch.page/sight/quiversight" || strings.HasPrefix(pkg, "fletch.page/sight/quiversight/") {
 			t.Errorf("root sight package depends on %s", pkg)
 		}
 	}
@@ -56,8 +56,8 @@ func TestRootDoesNotImportQuiversight(t *testing.T) {
 // A public site renders rich text without linking the admin panel.
 func TestRichtextDoesNotImportSight(t *testing.T) {
 	for _, pkg := range listDeps(t, "./richtext") {
-		if pkg == "github.com/fletchhq/sight" {
-			t.Error("richtext depends on github.com/fletchhq/sight")
+		if pkg == "fletch.page/sight" {
+			t.Error("richtext depends on fletch.page/sight")
 		}
 	}
 }

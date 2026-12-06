@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/examples/kitchensink/kitchensink"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock/sqlite"
+	"fletch.page/router/secure"
+	"fletch.page/sight"
+	"fletch.page/sight/examples/kitchensink/kitchensink"
+	"fletch.page/sight/sighttest"
 )
 
 var runRE = regexp.MustCompile(`\b[0-9a-f]{24}\b`)

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/nock"
+	"fletch.page/nock"
 )
 
 // Filter narrows an index. All active filters AND together. Build one with

@@ -3,9 +3,9 @@ package kitchensink
 import (
 	"database/sql"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/live"
-	"github.com/fletchhq/sight"
+	"fletch.page/auth/rbac"
+	"fletch.page/live"
+	"fletch.page/sight"
 )
 
 // Roles are the panel's roles: owner sees everything; viewer can list and

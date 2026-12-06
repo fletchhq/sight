@@ -12,16 +12,16 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/fletch/storage"
-	"github.com/fletchhq/fletch/storage/s3"
-	"github.com/fletchhq/fletch/testkit"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/examples/shop/shop"
-	"github.com/fletchhq/sight/sighttest"
+	"fletch.page/auth/rbac"
+	"fletch.page/nock"
+	"fletch.page/nock/sqlite"
+	"fletch.page/quiver"
+	"fletch.page/sight"
+	"fletch.page/sight/examples/shop/shop"
+	"fletch.page/sight/sighttest"
+	"fletch.page/storage"
+	"fletch.page/storage/s3"
+	"fletch.page/testkit"
 )
 
 func p2backendsWith(t *testing.T, o func() p2opts, fn func(t *testing.T, e *p2env)) {

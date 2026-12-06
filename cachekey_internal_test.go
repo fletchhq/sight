@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/auth/rbac"
+	"fletch.page/auth/rbac"
 )
 
 func tenantOf(ctx context.Context) string {

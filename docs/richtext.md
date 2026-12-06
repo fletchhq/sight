@@ -2,9 +2,9 @@
 
 Rich text editing and rendering live in two optional packages alongside Sight, built on core Sight's `Widget` extension seam:
 
-- `github.com/fletchhq/sight/richtext` parses, sanitizes, and renders Markdown or semantic HTML. It contains zero JavaScript and does not import `sight`, so public Crest views can import it directly without pulling in the admin panel.
-- `github.com/fletchhq/sight/richtext/editor` provides the WYSIWYG editor widget for Sight string fields. Its script, stylesheet, and SVG icon sprite are prebuilt and embedded, so apps compile with `CGO_ENABLED=0` and zero Node tooling.
-- Root `github.com/fletchhq/sight` imports neither package.
+- `fletch.page/sight/richtext` parses, sanitizes, and renders Markdown or semantic HTML. It contains zero JavaScript and does not import `sight`, so public Crest views can import it directly without pulling in the admin panel.
+- `fletch.page/sight/richtext/editor` provides the WYSIWYG editor widget for Sight string fields. Its script, stylesheet, and SVG icon sprite are prebuilt and embedded, so apps compile with `CGO_ENABLED=0` and zero Node tooling.
+- Root `fletch.page/sight` imports neither package.
 
 ## Storage modes
 
@@ -22,7 +22,7 @@ Define one `*richtext.Renderer` per content shape and reuse it across the admin 
 ```go
 package content
 
-import "github.com/fletchhq/sight/richtext"
+import "fletch.page/sight/richtext"
 
 var PostBody = richtext.MustNew(richtext.Markdown,
 	richtext.WithClasses(richtext.Classes{
@@ -181,7 +181,7 @@ editor.New(r,
 
 ## Rendering on public pages
 
-Share the same `*richtext.Renderer` between the Sight resource and public handlers. Public code imports `github.com/fletchhq/sight/richtext` only:
+Share the same `*richtext.Renderer` between the Sight resource and public handlers. Public code imports `fletch.page/sight/richtext` only:
 
 ```go
 func (h *Handler) ShowPost(w http.ResponseWriter, r *http.Request) error {
