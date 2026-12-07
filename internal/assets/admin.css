@@ -253,8 +253,8 @@ select { appearance: none; padding-right: 34px; }
 .confirm-q { font-weight: 550; font-size: 13.5px; }
 
 /* form and detail layout: sections, with an optional sticky aside */
-.form-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; max-width: 1000px; margin: 0; }
-.form-layout.has-aside { max-width: 1180px; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+.form-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; width: 100%; margin: 0; }
+.form-layout.has-aside { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
 .form-main { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .form-aside { display: grid; align-content: start; gap: 12px; position: sticky; top: calc(var(--admin-topbar) + 14px); min-width: 0; }
 .section-card { background: var(--admin-raised); border: 1px solid var(--admin-hairline); border-radius: var(--admin-radius-lg); overflow: clip; }

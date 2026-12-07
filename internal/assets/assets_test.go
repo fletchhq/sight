@@ -140,3 +140,22 @@ func luminance(hex string) float64 {
 	}
 	return 0.2126*ch[0] + 0.7152*ch[1] + 0.0722*ch[2]
 }
+
+func TestFormLayoutFillsContentWidth(t *testing.T) {
+	css := string(adminCSS)
+	for _, sel := range []string{".form-layout", ".form-layout.has-aside"} {
+		m := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(sel) + ` \{([^}]*)\}`).FindStringSubmatch(css)
+		if m == nil {
+			t.Fatalf("admin.css has no %s rule", sel)
+		}
+		if strings.Contains(m[1], "max-width") {
+			t.Errorf("%s caps its width: %s", sel, strings.TrimSpace(m[1]))
+		}
+	}
+	if strings.Contains(css, "1000px") || strings.Contains(css, "1180px") {
+		t.Error("admin.css still references the old 1000px/1180px form caps")
+	}
+	if !regexp.MustCompile(`(?m)^\.help, \.section-help \{ max-width: 65ch; \}`).MatchString(css) {
+		t.Error(".help and .section-help lost their 65ch cap")
+	}
+}

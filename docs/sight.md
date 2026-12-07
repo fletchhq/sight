@@ -158,7 +158,7 @@ Group form and detail fields into cards with `sight.Section[T]` and `res.Section
 - Sections render as grouped `.section-card` cards on both forms and detail pages.
 - On create forms (`/new`), read-only fields are omitted. An `.Aside()` section containing only read-only fields does not render on create.
 - Read-only fields on forms render as display-only values (plain text, badges, or file links) instead of disabled input boxes.
-- Form containers cap width at `1000px` without an aside and `1180px` with an aside so inputs stay readable on wide monitors.
+- Form and detail containers fill the available content width, like list pages; helper text (`.help`, `.section-help`) stays capped at `65ch` so prose stays readable.
 - Boolean checkboxes render inline with visual weight matching surrounding inputs rather than a raised card.
 - On edit forms, an attached `Field.Action` runs its dialog outside the main `<form>`, refreshes the record while preserving unsaved edits, and updates the record version so subsequent saves do not hit optimistic-lock conflicts.
 
